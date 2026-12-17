@@ -1,37 +1,55 @@
-<p align="center"><img src="Assets/AppIcon.png" width="136" alt="Simpaste 猫咪图标"></p>
+![Simpaste · 复制过的，随时找回。搜索面板展示中英文对照和本地历史](docs/images/simpaste.jpg)
+
 <h1 align="center">Simpaste</h1>
-<p align="center">用关键词找回复制过的文字、图片和文件。截图里的字也能搜。</p>
-<p align="center"><a href="https://github.com/Ryestudio1/Simpaste/releases/latest">下载 macOS 版</a> · <a href="docs/新手教程.md">中文新手教程</a> · <a href="https://github.com/Ryestudio1/Simpaste/issues">反馈问题</a></p>
+<p align="center">一只住在 Mac 菜单栏里的小猫，帮你找回文字、截图和文件。</p>
+<p align="center"><strong><a href="https://github.com/Ryestudio1/Simpaste/releases/latest">下载 macOS 安装包</a></strong>　·　<a href="docs/新手教程.md">新手教程</a>　·　<a href="CHANGELOG.md">更新日志</a>　·　<a href="https://github.com/Ryestudio1/Simpaste/issues">反馈问题</a></p>
+<p align="center">Apple Silicon　 ·　 macOS 26+　 ·　 免费开源　 ·　 无需账号</p>
 
-**Apple Silicon · macOS 26+ · SwiftUI / AppKit / Vision**
+## 按一次 ⇧ ⌘ V，找回刚才复制的内容
 
-## 三步找回上一条复制内容
+打开面板，输入关键词或用方向键选中记录。**回车**取回原内容，**⌥ 回车**取回译文或图片里的文字。
 
-1. 复制几段文字，回到要粘贴的位置。
-2. 按 **⌘ ⇧ V**，输入关键词或用方向键选择记录。
-3. 按 **回车**粘贴。未授予辅助功能权限时，再按 **⌘ V** 完成粘贴。
+| 你复制了 | 回车 | ⌥ 回车 |
+| --- | --- | --- |
+| 一句中文或英文 | 粘贴原文 | 粘贴另一种语言的译文 |
+| 一张截图 | 粘贴图片 | 粘贴图片中的文字 |
 
-想从截图取字？按 **⌃ ⇧ ⌘ 4** 截取一块屏幕到剪贴板。等待离线识别完成，再搜图中的文字。回车粘贴原图，**⌥ 回车**只粘贴文字。
+没有开启自动粘贴时，选中的内容会写入系统剪贴板，再按 **⌘ V** 即可。首次翻译可能需要到「设置 → 中英互译」下载系统语言包。
 
-## 功能
+### 截图也能按文字搜索
 
-| 功能 | 用法 |
-| --- | --- |
-| 搜索与预览 | 搜索文字、链接、颜色、文件路径和截图中的文字。搜索框为空时按空格放大预览。 |
-| 本地 OCR | 用 Apple Vision 识别中英文，支持查看识别内容和只粘贴文字。 |
-| 收藏 | 按 ⌘ D 收藏常用内容，退出后仍可使用。 |
-| 灵动岛 | 小卡片从选区或鼠标附近飞向屏幕顶部，动画可关闭。 |
-| 个性化 | 点击菜单栏的小猫进入设置，修改快捷键、外观、记录类型、条数和容量。 |
+按 **⌃ ⇧ ⌘ 4** 框选屏幕区域。等本机 Vision 识别完成，就能用截图中的关键词找回它。数字和网址建议先点「查看文字」核对。
 
-## 安装与隐私
+### 把常用的留下
 
-在 [Releases](https://github.com/Ryestudio1/Simpaste/releases) 下载 DMG，将 Simpaste 拖入「应用程序」。社区版使用本地临时签名，未经 Apple 公证，macOS 首次打开时可能拦截。请先核对来源，详见 [安装与权限说明](docs/新手教程.md)。
+用 **⌘ D** 收藏地址、模板或配色。未收藏记录默认退出即清空。想跨重启保留，就打开「设置 → 历史记录 → 退出后保留未收藏记录」。条数和容量都能调整，收藏单独保存。
 
-应用在本机处理剪贴板，不需要注册。未收藏内容退出即清空，收藏以未额外加密的 JSON 保存在本机。复制敏感信息前请暂停记录。自动粘贴及选区定位需要额外的系统权限。
+### 调成顺手的样子
+
+点击菜单栏小猫进入设置。呼出快捷键、面板行数、深浅外观、吸入动画和排除的应用都能修改。
+
+<details>
+<summary>查看设置界面</summary>
+
+![通用设置与分类侧栏](docs/images/settings.jpg)
+
+</details>
+
+## 安装与升级
+
+1. 前往 [最新发布页](https://github.com/Ryestudio1/Simpaste/releases/latest)，在 Assets 中下载以 **.dmg** 结尾的文件。
+2. 打开磁盘映像，把 Simpaste 拖进「应用程序」。升级时先退出旧版，再选择「替换」。**从 0.4.3 升级请先收藏重要内容**，旧版的临时记录会在退出时清空。
+3. 从「应用程序」启动。社区版使用临时签名，未经 Apple 公证。首次打开可能会有系统提示，详见[安装、权限与故障排查](docs/新手教程.md)。
+
+## 隐私
+
+剪贴板内容由本机处理，译文和 OCR 结果仅缓存在内存中。收藏和可选的历史文件没有额外加密。文件记录保存路径，原文件移动后可能无法粘贴。处理敏感信息时可暂停记录或排除指定应用。
+
+自动粘贴和文字选区定位需要辅助功能权限。手动检查更新会访问 GitHub，下载语言包需要联网。详见[数据存放位置与清除方法](docs/新手教程.md#隐私和数据)。
 
 ## 从源码构建
 
-在 Apple Silicon Mac 上安装含 macOS 26 或更新 SDK 的完整 Xcode，首次打开完成组件安装。然后在终端运行以下命令。
+在 Apple Silicon Mac 上安装含 macOS 26 或更新 SDK 的 Xcode，首次启动后完成组件安装。
 
 ```sh
 git clone https://github.com/Ryestudio1/Simpaste.git
@@ -40,8 +58,6 @@ bash build.sh
 open build/Simpaste.app
 ```
 
-无第三方依赖，默认采用本地临时签名。更新前先退出已运行的版本，避免全局快捷键冲突。
+项目使用 SwiftUI、AppKit、Vision 和 Translation，无第三方运行依赖。执行 `bash package.sh` 可重新构建社区版、生成 DMG 并校验磁盘映像。
 
-## 许可
-
-程序源码按 [MIT 许可证](LICENSE) 发布。猫咪图标及其他视觉素材的使用说明见 [Assets](Assets/NOTICE.md)。
+源码采用 [MIT](LICENSE) 许可证。图标、插画和宣传图见[视觉素材说明](Assets/NOTICE.md)。

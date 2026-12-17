@@ -42,7 +42,7 @@ final class App:NSObject, NSApplicationDelegate {
     @objc func openPreferences() {
         close(true)
         if preferencesWindow == nil {
-            let w = NSWindow(contentRect:NSRect(x:0,y:0,width:560,height:500),styleMask:[.titled,.closable,.miniaturizable],backing:.buffered,defer:false)
+            let w = NSWindow(contentRect:NSRect(x:0,y:0,width:700,height:530),styleMask:[.titled,.closable,.miniaturizable],backing:.buffered,defer:false)
             w.title = "Simpaste 设置"
             w.isReleasedWhenClosed = false
             w.contentView = NSHostingView(rootView:SettingsView(p:prefs,preview:{ [weak self] in self?.demoFlight() },permission:{ [weak self] in self?.settings() }))
@@ -94,10 +94,15 @@ final class App:NSObject, NSApplicationDelegate {
         history.shortcut = registerShortcut(prefs.value)
         prefs.conflict = !history.shortcut
         appearance()
+        history.configureStorage(prefs.value,startup:true)
         history.configureOCR(prefs.value.ocr)
         prefs.apply = { [weak self] old,new in
             guard let self else { return }
             if old.shortcut != new.shortcut { self.history.notice = "" }
+            if old.keepHistory != new.keepHistory || old.limit != new.limit || old.capacityMB != new.capacityMB {
+                self.history.configureStorage(new)
+            }
+            if old.bilingual != new.bilingual { self.history.resetTranslations() }
             if old.ocr != new.ocr { self.history.configureOCR(new.ocr) }
             if old.theme != new.theme { self.appearance() }
             self.flight.cancel()
@@ -127,6 +132,10 @@ final class App:NSObject, NSApplicationDelegate {
                     if e.modifierFlags.contains(.option) && c.supportsOCR {
                         if let text = h.textClip(c) { self.paste(text,false) }
                         else { NSSound.beep() }
+                    } else if e.modifierFlags.contains(.option) && self.prefs.value.bilingual && Direction.detect(c) != nil {
+                        if let text = h.translatedClip(c) { self.paste(text,false) }
+                        else if case .missing = h.translations[c.id] { self.prefs.translationPage = true; self.openPreferences() }
+                        else { h.translate(c,retry:true); NSSound.beep() }
                     } else { self.paste(c,cmd) }
                 }
             case kVK_ANSI_D where cmd: if let c = h.current { h.change(c) }
@@ -140,6 +149,7 @@ final class App:NSObject, NSApplicationDelegate {
             prefs.value.autoPaste = true
             openPreferences()
             if !AXIsProcessTrusted() { settings() }
+        } else if CommandLine.arguments.contains("--translation-settings") { prefs.translationPage = true; openPreferences()
         } else if CommandLine.arguments.contains("--history-settings") || CommandLine.arguments.contains("--settings") { openPreferences() } else if prefs.value.startup { show() }
     }
     func applicationShouldHandleReopen(_ sender:NSApplication,hasVisibleWindows flag:Bool)->Bool { show(); return true }
@@ -160,6 +170,7 @@ final class App:NSObject, NSApplicationDelegate {
         add("退出 Simpaste",#selector(quit))
         status.menu = m
     }
+    func applicationWillTerminate(_ notification:Notification) { history.store.flush() }
     @objc func quit(){ NSApp.terminate(nil) }
     @objc func settings(){
         close(true)
@@ -168,7 +179,7 @@ final class App:NSObject, NSApplicationDelegate {
         NSWorkspace.shared.open(URL(string:"x-apple.systempreferences:com.apple.preference.security?Privacy_Accessibility")!)
     }
     @objc func favorites(){ show(); history.stars = true }
-    @objc func clear(){ history.items.removeAll{ !$0.favorite }; history.index = 0; history.scheduleOCR() }
+    @objc func clear(){ history.clearRecents() }
     @objc func pause(){ history.paused.toggle(); count = board.changeCount; menu() }
     func poll(){
         let n = board.changeCount
@@ -187,6 +198,7 @@ final class App:NSObject, NSApplicationDelegate {
             return
         }
         history.add(c,limit:v.limit,capacity:v.capacityBytes)
+        if v.bilingual, let latest = history.items.first { history.translate(latest,retry:true) }
         guard v.notify else { return }
         let useSelection = v.selection && flyEnabled && !NSWorkspace.shared.accessibilityDisplayShouldReduceMotion && c.files.isEmpty && c.data == nil
         let origin = useSelection ? CopyOrigin.selection() ?? mouse : mouse
@@ -210,11 +222,14 @@ final class App:NSObject, NSApplicationDelegate {
     func toast(_ text:String,clip:Clip? = nil,on display:NSScreen? = nil) {
         hideTimer?.invalidate()
         let s = display ?? screen
-        let gap = max(0,(s.auxiliaryTopRightArea?.minX ?? 0) - (s.auxiliaryTopLeftArea?.maxX ?? 0))
+        let cutout = Cutout(s)
+        let gap = cutout.gap
+        let font = NSFont.systemFont(ofSize:12,weight:.medium)
+        let wing = ceil((text as NSString).size(withAttributes:[.font:font]).width) + 20
         let height = max(35,s.safeAreaInsets.top + 5)
-        let width = gap + (text.count > 6 ? 245:166)
-        let rect = NSRect(x:s.frame.midX-width/2,y:s.frame.maxY-height,width:width,height:height)
-        island.contentView = NSHostingView(rootView:Island(text:text,gap:gap,clip:prefs.value.thumbnails ? clip : nil){ [weak self] in self?.show() })
+        let width = gap + wing + (gap > 0 ? wing : 48)
+        let rect = NSRect(x:cutout.center-width/2,y:s.frame.maxY-height,width:width,height:height)
+        island.contentView = NSHostingView(rootView:Island(text:text,gap:gap,wing:wing,clip:prefs.value.thumbnails ? clip : nil){ [weak self] in self?.show() })
         island.setFrame(rect,display:true)
         island.alphaValue = 0
         island.orderFrontRegardless()
@@ -241,8 +256,10 @@ final class App:NSObject, NSApplicationDelegate {
         history.query = ""; history.stars = false
         history.notice = !history.shortcut ? "快捷键被占用，请从菜单栏打开" : board.accessBehavior == .alwaysDeny ? "请在系统设置中允许读取剪贴板" : ""
         let s = screen.visibleFrame
-        let frame = NSRect(x:s.midX-368,y:s.midY-209,width:736,height:418)
-        panel.contentView = NSHostingView(rootView:Palette(h:history,p:prefs,settings:{ [weak self] in self?.openPreferences() },permission:{ [weak self] in self?.settings() },paste:{ [weak self] in self?.paste($0,$1) }))
+        let listHeight = Palette.height(rows:prefs.value.rows,available:s.height)
+        let height = Palette.chrome + listHeight
+        let frame = NSRect(x:s.midX-368,y:s.midY-height/2,width:736,height:height)
+        panel.contentView = NSHostingView(rootView:Palette(h:history,p:prefs,listHeight:listHeight,settings:{ [weak self] in self?.openPreferences() },permission:{ [weak self] in self?.settings() },paste:{ [weak self] in self?.paste($0,$1) }))
         let reduce = NSWorkspace.shared.accessibilityDisplayShouldReduceMotion
         panel.setFrame(reduce ? frame:frame.offsetBy(dx:0,dy:s.height/2-45),display:true)
         panel.alphaValue = reduce ? 1:0

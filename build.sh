@@ -8,7 +8,7 @@ app=build/Simpaste.app
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 xcrun swiftc -O -swift-version 5 -target arm64-apple-macosx26.0 -module-cache-path "$PWD/build/cache" Sources/*.swift -o "$app/Contents/MacOS/Simpaste"
 cp Info.plist "$app/Contents/"
-cp Assets/AppIcon.icns Assets/MenuCat.svg "$app/Contents/Resources/"
+cp Assets/AppIcon.icns Assets/MenuCat.svg Assets/Lulu.png "$app/Contents/Resources/"
 codesign --force --sign "${SIMP_SIGN:--}" "$app"
 codesign --verify --strict "$app"
 echo "Built $app"

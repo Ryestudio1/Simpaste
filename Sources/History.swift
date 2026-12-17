@@ -67,6 +67,8 @@ struct Clip: Codable, Identifiable {
 
 final class History: ObservableObject {
     @Published var items = [Clip]()
+    @Published var translations = [UUID:TranslationResult]()
+    var translationTasks = [UUID:Task<Void,Never>]()
     @Published var recognized = [UUID:Recognition]()
     @Published var ocrEnabled = false
     @Published var ocrBusy = false
@@ -79,8 +81,15 @@ final class History: ObservableObject {
     @Published var notice = ""
     var shortcut = true
     let file: URL
+    let store:RecentStore
+    private var saving = false
+    private var maxCount = 100
+    private var maxBytes = 100_000_000
+    @Published var storageError = ""
     init(file:URL = URL.applicationSupportDirectory.appending(path:"Simpaste/Stars.json")) {
         self.file = file
+        store = RecentStore(beside:file)
+        store.report = { [weak self] message in self?.storageError = message }
         if let data = try? Data(contentsOf:file), let clips = try? JSONDecoder().decode([Clip].self,from:data) { items = clips }
     }
     var results:[Clip] {
@@ -94,12 +103,41 @@ final class History: ObservableObject {
             let old = items.remove(at:i); c.favorite = old.favorite; if c.localImage == nil { c.id = old.id }
         }
         items.insert(c,at:0)
+        maxCount = limit
+        maxBytes = capacity
+        trimAndSave()
+        index = 0; expanded = false
+        scheduleOCR()
+    }
+    func configureStorage(_ options:Options, startup:Bool = false) {
+        storageError = ""
+        maxCount = options.limit
+        maxBytes = options.capacityBytes
+        if startup && options.keepHistory {
+            items += store.restore(excluding:Set(items.map(\.id)))
+            items.sort { $0.date > $1.date }
+        } else if !options.keepHistory && (startup || saving) {
+            store.clear()
+        }
+        saving = options.keepHistory
+        trimAndSave()
+        index = min(index,max(0,results.count-1))
+        if !startup { scheduleOCR() }
+    }
+    private func trimAndSave() {
         var bytes = 0, count = 0
         items.removeAll { x in
             if x.favorite { return false }
             bytes += x.cost; count += 1
-            return count > limit || bytes > capacity
+            return count > maxCount || bytes > maxBytes
         }
+        pruneTranslations()
+        if saving { store.update(items.filter { !$0.favorite }) }
+    }
+    func clearRecents() {
+        items.removeAll { !$0.favorite }
+        pruneTranslations()
+        store.clear()
         index = 0; expanded = false
         scheduleOCR()
     }
@@ -107,10 +145,13 @@ final class History: ObservableObject {
         guard let i = items.firstIndex(where:{$0.id == c.id}) else { return }
         let prior = items
         if delete { items.remove(at:i) } else { items[i].favorite.toggle() }
-        do {
-            try FileManager.default.createDirectory(at:file.deletingLastPathComponent(),withIntermediateDirectories:true,attributes:[.posixPermissions:0o700])
-            try JSONEncoder().encode(items.filter(\.favorite)).write(to:file,options:.atomic)
-        } catch { items = prior; notice = "收藏保存失败" }
+        if c.favorite || !delete {
+            do {
+                try FileManager.default.createDirectory(at:file.deletingLastPathComponent(),withIntermediateDirectories:true,attributes:[.posixPermissions:0o700])
+                try JSONEncoder().encode(items.filter(\.favorite)).write(to:file,options:.atomic)
+            } catch { items = prior; notice = "收藏保存失败"; return }
+        }
+        trimAndSave()
         index = min(index,max(0,results.count-1)); expanded = false
         scheduleOCR()
     }

@@ -17,6 +17,13 @@ struct Thumbnail:View {
 struct Palette: View {
     @ObservedObject var h:History
     @ObservedObject var p:Preferences
+    let listHeight:CGFloat
+    static let rowHeight:CGFloat = 32
+    static let chrome:CGFloat = 116
+    static func height(rows:Int, available:CGFloat) -> CGFloat {
+        let room = floor((available - chrome - 40 - 16) / rowHeight)
+        return 40 + rowHeight * min(CGFloat(rows),max(1,room))
+    }
     let settings:()->Void
     let permission:()->Void
     let paste: (Clip,Bool)->Void
@@ -36,20 +43,20 @@ struct Palette: View {
             if let c = h.current {
                 HStack(spacing:0) {
                     if !h.expanded {
-                        VStack(alignment:.leading,spacing:8) {
-                            Text(h.stars ? "我的收藏" : h.query.isEmpty ? "最近复制":"搜索结果").foregroundStyle(.secondary).padding(.leading,10)
+                        VStack(alignment:.leading,spacing:4) {
+                            Text(h.stars ? "我的收藏" : h.query.isEmpty ? "最近复制":"搜索结果").font(.callout).frame(height:20).foregroundStyle(.secondary).padding(.leading,10)
                             ScrollViewReader { proxy in
                                 ScrollView {
-                                    LazyVStack(spacing:3) {
+                                    LazyVStack(spacing:1) {
                                         ForEach(Array(h.results.enumerated()),id:\.element.id) { i,item in
                                             HStack(spacing:10) {
-                                                Thumbnail(c:item).frame(width:29,height:29).clipShape(RoundedRectangle(cornerRadius:6))
+                                                Thumbnail(c:item).frame(width:23,height:23).clipShape(RoundedRectangle(cornerRadius:6))
                                                 Text(item.title).lineLimit(1).truncationMode(.tail)
                                                 Spacer(minLength:0)
                                                 if item.favorite { Image(systemName:"star.fill").font(.caption) }
                                                 Text(item.date,format:.dateTime.hour().minute()).font(.caption).opacity(0.72)
-                                            }.padding(.horizontal,10).frame(height:44).contentShape(Rectangle())
-                                            .background(i == h.index ? Color.accentColor : .clear,in:RoundedRectangle(cornerRadius:11))
+                                            }.padding(.horizontal,10).frame(height:Self.rowHeight - 1).contentShape(Rectangle())
+                                            .background(i == h.index ? Color.accentColor : .clear,in:RoundedRectangle(cornerRadius:8))
                                             .foregroundStyle(i == h.index ? Color.white : .primary)
                                             .onTapGesture(count:2) { paste(item,false) }
                                             .simultaneousGesture(TapGesture().onEnded { h.index = i; focus = true })
@@ -65,7 +72,7 @@ struct Palette: View {
                                     }
                                 }.onChange(of:c.id) { _,id in proxy.scrollTo(id) }
                             }
-                        }.padding(12).frame(width:353)
+                        }.padding(.vertical,8).padding(.horizontal,10).frame(width:353)
                         Divider()
                     }
                     VStack(alignment:.leading,spacing:12) {
@@ -75,6 +82,12 @@ struct Palette: View {
                             ScrollView {
                                 Text(c.plain).font(.system(size:h.expanded ? 18:16)).lineSpacing(5).frame(maxWidth:.infinity,alignment:.topLeading)
                             }.id(c.id)
+                        }
+                        if p.value.bilingual, let direction = Direction.detect(c) {
+                            TranslationPreview(history:h,clip:c,direction:direction,autoPaste:p.value.autoPaste,settings:{
+                                p.translationPage = true
+                                settings()
+                            },paste:{ paste($0,false) }).id(c.id)
                         }
                         if h.ocrEnabled && c.supportsOCR {
                             OCRControls(result:h.recognized[c.id],autoPaste:p.value.autoPaste) {
@@ -88,13 +101,13 @@ struct Palette: View {
                             Button { h.change(c) } label:{ Image(systemName:c.favorite ? "star.fill":"star").font(.title3).foregroundStyle(c.favorite ? Color.yellow : .primary) }.help("收藏 ⌘D")
                         }
                     }.padding(20).frame(maxWidth:.infinity,maxHeight:.infinity)
-                }.frame(height:302)
+                }.frame(height:listHeight)
             } else if h.ocrEnabled && h.ocrBusy && !h.query.isEmpty {
                 VStack(spacing:12) {
                     ProgressView().controlSize(.small)
                     Text("正在识别图中文字…").font(.headline)
                     Text("首次使用可能需要一些时间，识别后会自动更新搜索结果。").foregroundStyle(.secondary)
-                }.frame(height:302)
+                }.frame(height:listHeight)
             } else {
                 VStack(spacing:12) {
                     if h.paused {
@@ -105,13 +118,14 @@ struct Palette: View {
                     Text(h.paused ? "记录已暂停":h.stars ? "没有匹配的收藏":h.query.isEmpty ? "复制后，内容会出现在这里":"没有匹配的记录")
                         .font(.title3.weight(.semibold))
                     Text(h.notice.isEmpty ? "⌘C 复制  ·  \(p.value.shortcut) 呼出  ·  ⌘D 收藏" : h.notice)
-                }.foregroundStyle(.secondary).frame(height:302)
+                }.foregroundStyle(.secondary).frame(height:listHeight)
             }
             Divider()
             HStack(spacing:16) {
                 HStack(spacing:6) { CatMark(size:17); Text("Simpaste").fontWeight(.medium) }
                 Spacer()
-                if !h.notice.isEmpty { Text(h.notice) }
+                if !h.storageError.isEmpty { Text(h.storageError).foregroundStyle(.orange) }
+                else if !h.notice.isEmpty { Text(h.notice) }
                 else if p.value.autoPaste && !AXIsProcessTrusted() {
                     Button("允许回车粘贴…",action:permission).foregroundStyle(Color.accentColor)
                     Text("↩  仅复制")
@@ -126,6 +140,7 @@ struct Palette: View {
 struct Island:View {
     let text:String
     let gap:CGFloat
+    let wing:CGFloat
     let clip:Clip?
     let action:()->Void
     var body:some View {
@@ -140,9 +155,9 @@ struct Island:View {
                         CatMark(size:20).foregroundStyle(.mint)
                     }
                 }
-            }.frame(width:48)
+            }.frame(width:gap > 0 ? wing : 48)
             Spacer().frame(width:gap)
-            Text(text).font(.system(size:12,weight:.medium)).fixedSize().padding(.trailing,14)
+            Text(text).font(.system(size:12,weight:.medium)).lineLimit(1).padding(.trailing,14).frame(width:wing,alignment:.leading).clipped()
         }.foregroundStyle(.white).frame(maxWidth:.infinity,maxHeight:.infinity).background(.black,in:UnevenRoundedRectangle(bottomLeadingRadius:17,bottomTrailingRadius:17)).onTapGesture(perform:action)
     }
 }

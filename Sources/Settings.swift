@@ -33,6 +33,17 @@ struct Options: Codable, Equatable {
     var speed = 1.0
     var selection = true
     var thumbnails = true
+    private var preferredRows:Int?
+    static let rowRange = 6...16
+    var rows:Int {
+        get { min(Self.rowRange.upperBound,max(Self.rowRange.lowerBound,preferredRows ?? 9)) }
+        set { preferredRows = newValue }
+    }
+    fileprivate var retainRecents:Bool?
+    var keepHistory:Bool {
+        get { retainRecents == true }
+        set { retainRecents = newValue }
+    }
     var limit = 100
     // Missing in v0.3.3 preferences. Keep the other settings when upgrading.
     private var customMB: Int?
@@ -43,6 +54,11 @@ struct Options: Codable, Equatable {
     }
     var capacityBytes: Int { capacityMB * 1_000_000 }
     private var disableOCR:Bool?
+    private var disableTranslation:Bool?
+    var bilingual:Bool {
+        get { disableTranslation != true }
+        set { disableTranslation = !newValue }
+    }
     var ocr:Bool {
         get { disableOCR != true }
         set { disableOCR = !newValue }
@@ -54,6 +70,7 @@ struct Options: Codable, Equatable {
 final class Preferences:ObservableObject {
     let defaults:UserDefaults
     var apply:((Options,Options)->Void)?
+    @Published var translationPage = false
     @Published var conflict = false
     @Published var recording = false
     @Published var keyError = ""
@@ -112,10 +129,34 @@ final class Preferences:ObservableObject {
             initial.fly = !defaults.bool(forKey:"disableFlight")
             value = initial
         }
+        if value.retainRecents == nil && defaults.bool(forKey:"enableRecentStorageOnce") {
+            value.keepHistory = true
+            defaults.set(try? JSONEncoder().encode(value),forKey:"preferences.v1")
+            defaults.removeObject(forKey:"enableRecentStorageOnce")
+        }
+    }
+}
+
+struct LogoClicks {
+    private var count = 0
+    private var last:TimeInterval = 0
+    mutating func register(at now:TimeInterval) -> Bool {
+        count = now - last <= 1.2 ? count + 1 : 1
+        last = now
+        guard count == 10 else { return false }
+        count = 0
+        return true
     }
 }
 
 struct SettingsView:View {
+    @State private var clicks = LogoClicks()
+    @State private var showLulu = false
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    private static let lulu = Bundle.main.url(forResource:"Lulu",withExtension:"png").flatMap { NSImage(contentsOf:$0) }
+    private func dismissLulu() {
+        withAnimation(.easeOut(duration:0.16)) { showLulu = false }
+    }
     @ObservedObject var p:Preferences
     let preview:()->Void
     let permission:()->Void
@@ -123,29 +164,86 @@ struct SettingsView:View {
     @State private var reset = false
     @State private var trusted = AXIsProcessTrusted()
     @State private var invalidApp = false
+    private let categories = ["通用","灵动岛","历史记录","隐私","中英互译"]
+    private let icons = ["slider.horizontal.3","capsule.fill","clock.arrow.circlepath","hand.raised.fill","translate"]
+    private let colors:[Color] = [.blue,.purple,.orange,.teal,.indigo]
     var body:some View {
-        VStack(spacing:0) {
-            Picker("设置类别",selection:$tab) {
-                Label("通用",systemImage:"gearshape").tag(0)
-                Label("灵动岛",systemImage:"capsule.fill").tag(1)
-                Label("历史记录",systemImage:"clock").tag(2)
-                Label("隐私",systemImage:"hand.raised").tag(3)
-            }.labelsHidden().pickerStyle(.segmented).frame(width:440).padding(.vertical,14)
-            Form {
-                switch tab {
-                case 0: general
-                case 1: island
-                case 2: history
-                default: privacy
+        HStack(spacing:0) {
+            VStack(alignment:.leading,spacing:6) {
+                Button {
+                    if clicks.register(at:ProcessInfo.processInfo.systemUptime), Self.lulu != nil {
+                        p.recording = false
+                        withAnimation(reduceMotion ? .easeIn(duration:0.15) : .spring(duration:0.55,bounce:0.37)) {
+                            showLulu = true
+                        }
+                    }
+                } label: {
+                    HStack(spacing:8) {
+                        CatMark(size:28).foregroundStyle(.teal)
+                        Text("Simpaste").font(.title3.bold())
+                    }.padding(.leading,8).padding(.vertical,16).contentShape(Rectangle())
+                }.buttonStyle(.plain).focusEffectDisabled().accessibilityIdentifier("SimpasteLogo")
+                ForEach(categories.indices,id:\.self) { i in
+                    Button { tab = i } label:{
+                        HStack(spacing:10) {
+                            Image(systemName:icons[i]).font(.system(size:12,weight:.semibold))
+                                .foregroundStyle(.white).frame(width:24,height:24)
+                                .background(colors[i].gradient,in:RoundedRectangle(cornerRadius:7))
+                            Text(categories[i]).fontWeight(tab == i ? .semibold : .regular)
+                            Spacer()
+                        }.padding(.horizontal,9).frame(height:39)
+                            .background(tab == i ? Color.accentColor.opacity(0.15) : .clear,in:RoundedRectangle(cornerRadius:11))
+                            .contentShape(Rectangle())
+                    }.buttonStyle(.plain).accessibilityAddTraits(tab == i ? .isSelected : [])
                 }
-            }.formStyle(.grouped).toggleStyle(.switch)
-            Divider()
-            HStack {
-                HStack(spacing:6) { CatMark(size:17); Text("Simpaste  ·  0.4.3") }.foregroundStyle(.secondary).font(.callout)
                 Spacer()
-                Button("恢复默认设置…") { p.recording = false; reset = true }
-            }.padding(.horizontal,20).frame(height:52)
-        }.frame(width:560,height:500)
+                UpdateButton()
+            }.padding(12).frame(width:166).background(.thinMaterial)
+            Divider()
+            VStack(spacing:0) {
+                HStack {
+                    Text(categories[tab]).font(.title2.bold())
+                    Spacer()
+                    Button("恢复默认设置…") { p.recording = false; reset = true }
+                        .controlSize(.small)
+                }.padding(.horizontal,22).frame(height:58)
+                Divider()
+                Form {
+                    switch tab {
+                    case 0: general
+                    case 1: island
+                    case 2: history
+                    case 3: privacy
+                    default: TranslationSettings(p:p)
+                    }
+                }.formStyle(.grouped).toggleStyle(.switch).id(tab)
+            }
+        }.frame(width:700,height:530)
+        .disabled(showLulu)
+        .overlay {
+            if showLulu, let image = Self.lulu {
+                Button(action:dismissLulu) {
+                    ZStack {
+                        Rectangle().fill(.ultraThinMaterial).transition(.opacity)
+                        Image(nsImage:image).resizable().interpolation(.high).scaledToFit()
+                            .frame(height:340)
+                            .shadow(color:.black.opacity(0.17),radius:14,y:10)
+                            .transition(reduceMotion ? .opacity : .scale(scale:0.18,anchor:.bottom).combined(with:.opacity))
+                    }
+                    .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .keyboardShortcut(.cancelAction)
+                .accessibilityLabel("水豚噜噜，点击收起")
+
+            }
+        }
+        .onChange(of:tab) { _,_ in clicks = LogoClicks() }
+        .onReceive(NotificationCenter.default.publisher(for:NSWindow.didResignKeyNotification)) { _ in
+            clicks = LogoClicks()
+            showLulu = false
+        }
+        .onChange(of:p.translationPage,initial:true) { _,show in if show { tab = 4; p.translationPage = false } }
         .task { while !Task.isCancelled { trusted = AXIsProcessTrusted(); try? await Task.sleep(for:.seconds(1)) } }
         .alert("恢复默认设置？",isPresented:$reset) {
             Button("取消",role:.cancel) {}
@@ -153,10 +251,11 @@ struct SettingsView:View {
                 var initial = Options()
                 initial.excluded = p.value.excluded
                 initial.ignored = p.value.ignored
+                initial.keepHistory = p.value.keepHistory
                 initial.ocr = p.value.ocr
                 p.commit(initial)
             }
-        } message: { Text("保留收藏、排除的应用和内容类型。未收藏记录上限恢复为 100 条和 100 MB，下次复制时会移除超出的旧记录。") }
+        } message: { Text("保留收藏、历史保存开关、排除的应用和内容类型。未收藏记录上限恢复为 100 条和 100 MB，会移除超出的旧记录。") }
         .alert("无法识别这个应用",isPresented:$invalidApp) { Button("好") {} }
     }
     @ViewBuilder var general:some View {
@@ -189,6 +288,10 @@ struct SettingsView:View {
             if !p.keyError.isEmpty { Text(p.keyError).foregroundStyle(.orange) }
             else if p.recording { Text("按下新的快捷键即可保存，按 Esc 取消。").foregroundStyle(.secondary) }
             else if p.conflict { Text("快捷键已被占用，请重新选择。仍可从菜单栏打开。").foregroundStyle(.orange) }
+            LabeledContent("面板显示行数") {
+                Text("\(p.value.rows) 行").monospacedDigit()
+                Stepper("面板显示行数",value:$p.value.rows,in:Options.rowRange).labelsHidden()
+            }.help("可选 6–16 行，下次呼出时生效。屏幕空间不足时自动减少。")
             Picker("外观",selection:$p.value.theme) {
                 Text("跟随系统").tag(0); Text("浅色").tag(1); Text("深色").tag(2)
             }
@@ -211,7 +314,7 @@ struct SettingsView:View {
             Toggle("显示图片和颜色缩略图",isOn:$p.value.thumbnails).disabled(!p.value.notify)
         }
         Section {
-            Toggle("吸入动画",isOn:$p.value.fly)
+            Toggle("神奇效果吸入动画",isOn:$p.value.fly)
             Picker("动画速度",selection:$p.value.speed) {
                 Text("舒缓").tag(0.7); Text("标准").tag(1.0); Text("快速").tag(1.5)
             }.disabled(!p.value.fly)
@@ -223,12 +326,17 @@ struct SettingsView:View {
     }
     @ViewBuilder var history:some View {
         Section {
+            Toggle("退出后保留未收藏记录",isOn:$p.value.keepHistory)
+        } footer:{
+            Text("开启后，当前和新增记录会保存在本机，未额外加密。关闭会删除未收藏记录的磁盘副本，当前列表保留至退出。")
+        }
+        Section {
             Picker("未收藏记录上限",selection:$p.value.limit) {
                 ForEach([10,25,50,100,200,500],id:\.self) { Text("\($0) 条").tag($0) }
             }
             CapacityField(value:$p.value.capacityMB)
         } footer:{
-            Text("下次记录时按条数和容量保留最近的内容。单条最多 40 MB，超出总容量的单条内容会跳过。收藏不计入上限，退出时仅保留收藏。")
+            Text("按条数和容量保留最近的内容。单条最多 40 MB，超出总容量的单条内容会跳过。收藏不计入上限。")
         }
         Section {
             Toggle("自动识别图中文字",systemImage:"text.viewfinder",isOn:$p.value.ocr)
