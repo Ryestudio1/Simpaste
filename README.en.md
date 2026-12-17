@@ -4,6 +4,18 @@
 
 # Simpaste
 
+<p align="center">
+  <a href="https://github.com/Ryestudio1/Simpaste/releases/latest"><img src="https://img.shields.io/github/v/release/Ryestudio1/Simpaste?style=plastic&amp;logo=github&amp;label=release&amp;color=087FB8" alt="Latest release"></a>
+  <a href="https://github.com/Ryestudio1/Simpaste/releases"><img src="https://img.shields.io/github/downloads/Ryestudio1/Simpaste/total?style=plastic&amp;filter=*.dmg&amp;label=DMG%20downloads&amp;color=087FB8" alt="DMG downloads"></a>
+  <a href="https://github.com/Ryestudio1/Simpaste/stargazers"><img src="https://img.shields.io/github/stars/Ryestudio1/Simpaste?style=plastic&amp;logo=github&amp;label=stars&amp;color=DA950C" alt="GitHub stars"></a>
+</p>
+<p align="center">
+  <a href="docs/Getting-started.md"><img src="https://img.shields.io/badge/macOS-26%2B-1386BC?style=plastic&amp;logo=apple&amp;logoColor=white" alt="macOS 26+"></a>
+  <a href="docs/Getting-started.md"><img src="https://img.shields.io/badge/Apple%20Silicon-arm64-1386BC?style=plastic" alt="Apple silicon arm64"></a>
+  <a href="https://github.com/Ryestudio1/Simpaste/tree/main/Sources"><img src="https://img.shields.io/badge/Swift-SwiftUI%20%2B%20AppKit-E85D35?style=plastic&amp;logo=swift&amp;logoColor=white" alt="SwiftUI and AppKit"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-219653?style=plastic" alt="MIT license"></a>
+</p>
+
 A clipboard manager for Apple silicon Macs. Find a line you copied earlier, search the words in a screenshot, or paste a translation without leaving the app you’re working in.
 
 **[Download for macOS](https://github.com/Ryestudio1/Simpaste/releases/latest)** · [Getting started](docs/Getting-started.md) · [What’s new](CHANGELOG.en.md) · [Report an issue](https://github.com/Ryestudio1/Simpaste/issues)
@@ -51,6 +63,15 @@ open build/Simpaste.app
 ```
 
 Run `bash package.sh` to build and verify a DMG. Simpaste uses SwiftUI, AppKit, Vision, and Translation with no third-party runtime dependencies.
+
+## Enjoying Simpaste?
+
+Give the project a star or tell us what would make your next paste easier. Use sample text in bug reports to keep your clipboard private.
+
+<p align="center">
+  <a href="https://github.com/Ryestudio1/Simpaste"><img src="https://img.shields.io/badge/GitHub-Star%20Simpaste-DB438C?style=for-the-badge&amp;logo=github" alt="Star Simpaste"></a>
+  <a href="https://github.com/Ryestudio1/Simpaste/issues/new"><img src="https://img.shields.io/badge/Feedback-Open%20an%20issue-008B84?style=for-the-badge&amp;logo=github" alt="Open an issue"></a>
+</p>
 
 ## License
 

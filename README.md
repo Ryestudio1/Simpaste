@@ -5,7 +5,17 @@
 <h1 align="center">Simpaste</h1>
 <p align="center">一只住在 Mac 菜单栏里的小猫，帮你找回文字、截图和文件。</p>
 <p align="center"><strong><a href="https://github.com/Ryestudio1/Simpaste/releases/latest">下载 macOS 安装包</a></strong>　·　<a href="docs/新手教程.md">新手教程</a>　·　<a href="CHANGELOG.md">更新日志</a>　·　<a href="https://github.com/Ryestudio1/Simpaste/issues">反馈问题</a></p>
-<p align="center">Apple Silicon　 ·　 macOS 26+　 ·　 免费开源　 ·　 无需账号</p>
+<p align="center">
+  <a href="https://github.com/Ryestudio1/Simpaste/releases/latest"><img src="https://img.shields.io/github/v/release/Ryestudio1/Simpaste?style=plastic&amp;logo=github&amp;label=release&amp;color=087FB8" alt="最新版本"></a>
+  <a href="https://github.com/Ryestudio1/Simpaste/releases"><img src="https://img.shields.io/github/downloads/Ryestudio1/Simpaste/total?style=plastic&amp;filter=*.dmg&amp;label=DMG%20downloads&amp;color=087FB8" alt="DMG 累计下载量"></a>
+  <a href="https://github.com/Ryestudio1/Simpaste/stargazers"><img src="https://img.shields.io/github/stars/Ryestudio1/Simpaste?style=plastic&amp;logo=github&amp;label=stars&amp;color=DA950C" alt="GitHub 星标数"></a>
+</p>
+<p align="center">
+  <a href="docs/新手教程.md"><img src="https://img.shields.io/badge/macOS-26%2B-1386BC?style=plastic&amp;logo=apple&amp;logoColor=white" alt="macOS 26 及以上"></a>
+  <a href="docs/新手教程.md"><img src="https://img.shields.io/badge/Apple%20Silicon-arm64-1386BC?style=plastic" alt="Apple 芯片 arm64"></a>
+  <a href="https://github.com/Ryestudio1/Simpaste/tree/main/Sources"><img src="https://img.shields.io/badge/Swift-SwiftUI%20%2B%20AppKit-E85D35?style=plastic&amp;logo=swift&amp;logoColor=white" alt="SwiftUI 和 AppKit"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-219653?style=plastic" alt="MIT 许可证"></a>
+</p>
 
 ## 按一次 ⇧ ⌘ V，找回刚才复制的内容
 
@@ -61,5 +71,16 @@ open build/Simpaste.app
 ```
 
 项目使用 SwiftUI、AppKit、Vision 和 Translation，无第三方运行依赖。执行 `bash package.sh` 可重新构建社区版、生成 DMG 并校验磁盘映像。
+
+## 喜欢 Simpaste？
+
+欢迎给项目点一颗星，或告诉我们你想改进的地方。反馈问题时请用示例文字，避免公开私人剪贴板内容。
+
+<p align="center">
+  <a href="https://github.com/Ryestudio1/Simpaste"><img src="https://img.shields.io/badge/GitHub-Star%20Simpaste-DB438C?style=for-the-badge&amp;logo=github" alt="给 Simpaste 加星"></a>
+  <a href="https://github.com/Ryestudio1/Simpaste/issues/new"><img src="https://img.shields.io/badge/Feedback-Open%20an%20issue-008B84?style=for-the-badge&amp;logo=github" alt="反馈问题"></a>
+</p>
+
+## 许可
 
 源码采用 [MIT](LICENSE) 许可证。图标、插画和宣传图见[视觉素材说明](Assets/NOTICE.md)。
