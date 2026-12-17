@@ -1,3 +1,5 @@
+**简体中文** · [English](CHANGELOG.en.md)
+
 # Simpaste 更新日志
 
 ## 0.6.2 · 中英互译与本地历史

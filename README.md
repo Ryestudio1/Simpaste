@@ -1,3 +1,5 @@
+**简体中文** · [English](README.en.md)
+
 ![Simpaste · 复制过的，随时找回。搜索面板展示中英文对照和本地历史](docs/images/simpaste.jpg)
 
 <h1 align="center">Simpaste</h1>
