@@ -32,11 +32,11 @@ struct Palette: View {
         VStack(spacing:0) {
             HStack(spacing:15) {
                 Image(systemName:"magnifyingglass").font(.system(size:26,weight:.light))
-                TextField("搜索剪贴板",text:$h.query).font(.system(size:24)).textFieldStyle(.plain).focused($focus)
+                TextField(L("搜索剪贴板"),text:$h.query).font(.system(size:24)).textFieldStyle(.plain).focused($focus)
                 Button { h.stars.toggle(); focus = true } label:{
                     Image(systemName:h.stars ? "star.fill":"star").foregroundStyle(h.stars ? Color.yellow:Color.secondary).font(.title3)
-                }.help("只看收藏")
-                Button(action:settings) { Image(systemName:"gearshape").font(.title3).foregroundStyle(.secondary) }.help("设置 ⌘,")
+                }.help(L("只看收藏"))
+                Button(action:settings) { Image(systemName:"gearshape").font(.title3).foregroundStyle(.secondary) }.help(L("设置 ⌘,"))
                 if h.shortcut { Text(p.value.shortcut).font(.callout).foregroundStyle(.secondary).padding(6).background(.primary.opacity(0.07),in:RoundedRectangle(cornerRadius:7)) }
             }.padding(.horizontal,24).frame(height:72)
             Divider()
@@ -44,7 +44,7 @@ struct Palette: View {
                 HStack(spacing:0) {
                     if !h.expanded {
                         VStack(alignment:.leading,spacing:4) {
-                            Text(h.stars ? "我的收藏" : h.query.isEmpty ? "最近复制":"搜索结果").font(.callout).frame(height:20).foregroundStyle(.secondary).padding(.leading,10)
+                            Text(h.stars ? L("我的收藏") : h.query.isEmpty ? L("最近复制"):L("搜索结果")).font(.callout).frame(height:20).foregroundStyle(.secondary).padding(.leading,10)
                             ScrollViewReader { proxy in
                                 ScrollView {
                                     LazyVStack(spacing:1) {
@@ -61,12 +61,12 @@ struct Palette: View {
                                             .onTapGesture(count:2) { paste(item,false) }
                                             .simultaneousGesture(TapGesture().onEnded { h.index = i; focus = true })
                                             .contextMenu {
-                                                Button(p.value.autoPaste ? "粘贴":"复制"){ paste(item,false) }
+                                                Button(p.value.autoPaste ? L("粘贴"):L("复制")){ paste(item,false) }
                                                 if let text = h.textClip(item) {
-                                                    Button(p.value.autoPaste ? "只粘贴图中文字":"只复制图中文字") { paste(text,false) }
+                                                    Button(p.value.autoPaste ? L("只粘贴图中文字"):L("只复制图中文字")) { paste(text,false) }
                                                 }
-                                                Button(item.favorite ? "取消收藏":"收藏"){ h.change(item) }
-                                                Button("删除记录",role:.destructive){ h.change(item,delete:true) }
+                                                Button(item.favorite ? L("取消收藏"):L("收藏")){ h.change(item) }
+                                                Button(L("删除记录"),role:.destructive){ h.change(item,delete:true) }
                                             }.id(item.id)
                                         }
                                     }
@@ -95,18 +95,18 @@ struct Palette: View {
                             }.id(c.id)
                         }
                         HStack {
-                            Label(c.hex == nil ? c.kind:c.text,systemImage:c.symbol)
-                            Text(c.data != nil ? ByteCountFormatter.string(fromByteCount:Int64(c.cost),countStyle:.file) : "\(c.plain.count) 字符").foregroundStyle(.secondary)
+                            Label(c.hex == nil ? L(c.kind):c.text,systemImage:c.symbol)
+                            Text(c.data != nil ? ByteCountFormatter.string(fromByteCount:Int64(c.cost),countStyle:.file) : (c.plain.count == 1 ? L("1 字符") : L("%@ 字符", String(c.plain.count)))).foregroundStyle(.secondary)
                             Spacer()
-                            Button { h.change(c) } label:{ Image(systemName:c.favorite ? "star.fill":"star").font(.title3).foregroundStyle(c.favorite ? Color.yellow : .primary) }.help("收藏 ⌘D")
+                            Button { h.change(c) } label:{ Image(systemName:c.favorite ? "star.fill":"star").font(.title3).foregroundStyle(c.favorite ? Color.yellow : .primary) }.help(L("收藏 ⌘D"))
                         }
                     }.padding(20).frame(maxWidth:.infinity,maxHeight:.infinity)
                 }.frame(height:listHeight)
             } else if h.ocrEnabled && h.ocrBusy && !h.query.isEmpty {
                 VStack(spacing:12) {
                     ProgressView().controlSize(.small)
-                    Text("正在识别图中文字…").font(.headline)
-                    Text("首次使用可能需要一些时间，识别后会自动更新搜索结果。").foregroundStyle(.secondary)
+                    Text(L("正在识别图中文字…")).font(.headline)
+                    Text(L("首次使用可能需要一些时间，识别后会自动更新搜索结果。")).foregroundStyle(.secondary)
                 }.frame(height:listHeight)
             } else {
                 VStack(spacing:12) {
@@ -115,30 +115,32 @@ struct Palette: View {
                     } else {
                         CatMark(size:52)
                     }
-                    Text(h.paused ? "记录已暂停":h.stars ? "没有匹配的收藏":h.query.isEmpty ? "复制后，内容会出现在这里":"没有匹配的记录")
+                    Text(h.paused ? L("记录已暂停"):h.stars ? L("没有匹配的收藏"):h.query.isEmpty ? L("复制后，内容会出现在这里"):L("没有匹配的记录"))
                         .font(.title3.weight(.semibold))
-                    Text(h.notice.isEmpty ? "⌘C 复制  ·  \(p.value.shortcut) 呼出  ·  ⌘D 收藏" : h.notice)
+                    Text(h.notice.isEmpty ? L("⌘C 复制  ·  %@ 呼出  ·  ⌘D 收藏", String(p.value.shortcut)) : h.notice)
                 }.foregroundStyle(.secondary).frame(height:listHeight)
             }
             Divider()
             HStack(spacing:16) {
                 HStack(spacing:6) { CatMark(size:17); Text("Simpaste").fontWeight(.medium) }
                 Spacer()
-                if !h.storageError.isEmpty { Text(h.storageError).foregroundStyle(.orange) }
+                if !h.storageError.isEmpty { Text(L(h.storageError)).foregroundStyle(.orange) }
                 else if !h.notice.isEmpty { Text(h.notice) }
                 else if p.value.autoPaste && !AXIsProcessTrusted() {
-                    Button("允许回车粘贴…",action:permission).foregroundStyle(Color.accentColor)
-                    Text("↩  仅复制")
+                    Button(L("允许回车粘贴…"),action:permission).foregroundStyle(Color.accentColor)
+                    Text(L("↩  仅复制"))
                 }
-                else if h.paused { Text("已暂停") }
-                else { Text("↑ ↓  选择"); Text(h.expanded ? "Esc  收起":h.query.isEmpty ? "空格  预览":p.value.autoPaste ? "双击  粘贴":"双击  复制"); Text(p.value.autoPaste ? "↩  粘贴":"↩  复制") }
+                else if h.paused { Text(L("已暂停")) }
+                else { Text(L("↑ ↓  选择")); Text(h.expanded ? L("Esc  收起"):h.query.isEmpty ? L("空格  预览"):p.value.autoPaste ? L("双击  粘贴"):L("双击  复制")); Text(p.value.autoPaste ? L("↩  粘贴"):L("↩  复制")) }
             }.foregroundStyle(.secondary).padding(.horizontal,22).frame(height:42)
         }.buttonStyle(.plain).frame(width:736).glassEffect(.regular,in:RoundedRectangle(cornerRadius:30))
+        .environment(\.locale,Locale(identifier:p.value.language.rawValue))
         .onAppear { focus = true }
     }
 }
 struct Island:View {
     let text:String
+    let warning:Bool
     let gap:CGFloat
     let wing:CGFloat
     let clip:Clip?
@@ -149,7 +151,7 @@ struct Island:View {
                 if let clip, clip.data != nil || clip.hex != nil {
                     Thumbnail(c:clip).frame(width:30,height:24).clipShape(RoundedRectangle(cornerRadius:5))
                 } else {
-                    if text.contains("失败") || text.contains("未记录") || text.contains("需授权") {
+                    if warning {
                         Image(systemName:"exclamationmark.circle").foregroundStyle(.orange)
                     } else {
                         CatMark(size:20).foregroundStyle(.mint)
@@ -177,18 +179,18 @@ private struct OCRControls:View {
                 }
                 HStack {
                     Button { expanded.toggle() } label:{
-                        Label(expanded ? "收起文字":"查看文字",systemImage:"text.viewfinder")
+                        Label(expanded ? L("收起文字"):L("查看文字"),systemImage:"text.viewfinder")
                     }
                     Spacer()
                     Button(action:action) {
-                        Text(autoPaste ? "只粘贴文字":"只复制文字")
+                        Text(autoPaste ? L("只粘贴文字"):L("只复制文字"))
                         Text("⌥↩").opacity(0.8)
                     }.buttonStyle(.borderedProminent)
                 }
             }
-        case .empty: Label("未识别到文字",systemImage:"text.viewfinder").foregroundStyle(.secondary)
-        case .failed: Label("无法读取或识别此图片",systemImage:"exclamationmark.circle").foregroundStyle(.secondary)
-        case nil: HStack { ProgressView().controlSize(.small); Text("正在离线识别…").foregroundStyle(.secondary) }
+        case .empty: Label(L("未识别到文字"),systemImage:"text.viewfinder").foregroundStyle(.secondary)
+        case .failed: Label(L("无法读取或识别此图片"),systemImage:"exclamationmark.circle").foregroundStyle(.secondary)
+        case nil: HStack { ProgressView().controlSize(.small); Text(L("正在离线识别…")).foregroundStyle(.secondary) }
         }
     }
 }

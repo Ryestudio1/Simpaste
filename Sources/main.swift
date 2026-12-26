@@ -43,7 +43,7 @@ final class App:NSObject, NSApplicationDelegate {
         close(true)
         if preferencesWindow == nil {
             let w = NSWindow(contentRect:NSRect(x:0,y:0,width:700,height:530),styleMask:[.titled,.closable,.miniaturizable],backing:.buffered,defer:false)
-            w.title = "Simpaste 设置"
+            w.title = L("Simpaste 设置")
             w.isReleasedWhenClosed = false
             w.contentView = NSHostingView(rootView:SettingsView(p:prefs,preview:{ [weak self] in self?.demoFlight() },permission:{ [weak self] in self?.settings() }))
             w.center()
@@ -104,6 +104,7 @@ final class App:NSObject, NSApplicationDelegate {
             }
             if old.bilingual != new.bilingual { self.history.resetTranslations() }
             if old.ocr != new.ocr { self.history.configureOCR(new.ocr) }
+            if old.language != new.language { self.preferencesWindow?.title = L("Simpaste 设置") }
             if old.theme != new.theme { self.appearance() }
             self.flight.cancel()
             self.hideTimer?.invalidate()
@@ -156,18 +157,18 @@ final class App:NSObject, NSApplicationDelegate {
     func menu() {
         let m = NSMenu()
         func add(_ title:String,_ action:Selector) { m.addItem(withTitle:title,action:action,keyEquivalent:"").target = self }
-        add(history.shortcut ? "打开 Simpaste    \(prefs.value.shortcut)":"打开 Simpaste（快捷键被占用）",#selector(show))
+        add(history.shortcut ? L("打开 Simpaste    %@", String(prefs.value.shortcut)):L("打开 Simpaste（快捷键被占用）"),#selector(show))
         m.items.last?.image = CatMark.image
-        add("我的收藏",#selector(favorites))
+        add(L("我的收藏"),#selector(favorites))
         m.addItem(.separator())
-        add(history.paused ? "继续记录":"暂停记录",#selector(pause))
-        if prefs.value.notify { add(flyEnabled ? "关闭吸入动画":"开启吸入动画",#selector(toggleFlight)) }
-        if flyEnabled { add("预览吸入动画",#selector(demoFlight)) }
-        add("清空未收藏记录",#selector(clear))
-        add("设置…",#selector(openPreferences))
+        add(history.paused ? L("继续记录"):L("暂停记录"),#selector(pause))
+        if prefs.value.notify { add(flyEnabled ? L("关闭吸入动画"):L("开启吸入动画"),#selector(toggleFlight)) }
+        if flyEnabled { add(L("预览吸入动画"),#selector(demoFlight)) }
+        add(L("清空未收藏记录"),#selector(clear))
+        add(L("设置…"),#selector(openPreferences))
         m.items.last?.keyEquivalent = ","
         m.addItem(.separator())
-        add("退出 Simpaste",#selector(quit))
+        add(L("退出 Simpaste"),#selector(quit))
         status.menu = m
     }
     func applicationWillTerminate(_ notification:Notification) { history.store.flush() }
@@ -189,12 +190,12 @@ final class App:NSObject, NSApplicationDelegate {
         let v = prefs.value
         if let id = NSWorkspace.shared.frontmostApplication?.bundleIdentifier, v.excluded[id] != nil { return }
         guard v.ignored.count < 5 else { return }
-        guard board.accessBehavior != .alwaysDeny else { history.notice = "请在系统设置中允许读取剪贴板"; return }
+        guard board.accessBehavior != .alwaysDeny else { history.notice = L("请在系统设置中允许读取剪贴板"); return }
         let mouse = NSEvent.mouseLocation
         guard let c = Clip.read(board), board.changeCount == n, c.cost <= 40_000_000 else { return }
         guard !v.ignored.contains(c.kind) else { return }
         guard c.cost <= v.capacityBytes else {
-            if v.notify { flight.cancel(); toast("超出容量，未记录") }
+            if v.notify { flight.cancel(); toast(L("超出容量，未记录"),warning:true) }
             return
         }
         history.add(c,limit:v.limit,capacity:v.capacityBytes)
@@ -209,7 +210,7 @@ final class App:NSObject, NSApplicationDelegate {
         let display = NSScreen.screens.first { $0.frame.contains(point) }
         let s = display ?? screen
         let present = { [weak self] in
-            self?.toast(demo ? "动画预览" : "已复制" + clip.kind,clip:clip,on:s)
+            self?.toast(demo ? L("动画预览") : L("已复制") + L(clip.kind),clip:clip,on:s)
             return ()
         }
         flight.cancel()
@@ -219,7 +220,7 @@ final class App:NSObject, NSApplicationDelegate {
             flight.fly(prefs.value.thumbnails ? clip : Clip(),speed:prefs.value.speed,from:display == nil ? NSEvent.mouseLocation : point,on:s,arrive:present)
         } else { present() }
     }
-    func toast(_ text:String,clip:Clip? = nil,on display:NSScreen? = nil) {
+    func toast(_ text:String,clip:Clip? = nil,on display:NSScreen? = nil,warning:Bool = false) {
         hideTimer?.invalidate()
         let s = display ?? screen
         let cutout = Cutout(s)
@@ -229,7 +230,7 @@ final class App:NSObject, NSApplicationDelegate {
         let height = max(35,s.safeAreaInsets.top + 5)
         let width = gap + wing + (gap > 0 ? wing : 48)
         let rect = NSRect(x:cutout.center-width/2,y:s.frame.maxY-height,width:width,height:height)
-        island.contentView = NSHostingView(rootView:Island(text:text,gap:gap,wing:wing,clip:prefs.value.thumbnails ? clip : nil){ [weak self] in self?.show() })
+        island.contentView = NSHostingView(rootView:Island(text:text,warning:warning,gap:gap,wing:wing,clip:prefs.value.thumbnails ? clip : nil){ [weak self] in self?.show() })
         island.setFrame(rect,display:true)
         island.alphaValue = 0
         island.orderFrontRegardless()
@@ -254,7 +255,7 @@ final class App:NSObject, NSApplicationDelegate {
         animation += 1
         target = NSWorkspace.shared.frontmostApplication?.processIdentifier
         history.query = ""; history.stars = false
-        history.notice = !history.shortcut ? "快捷键被占用，请从菜单栏打开" : board.accessBehavior == .alwaysDeny ? "请在系统设置中允许读取剪贴板" : ""
+        history.notice = !history.shortcut ? L("快捷键被占用，请从菜单栏打开") : board.accessBehavior == .alwaysDeny ? L("请在系统设置中允许读取剪贴板") : ""
         let s = screen.visibleFrame
         let listHeight = Palette.height(rows:prefs.value.rows,available:s.height)
         let height = Palette.chrome + listHeight
@@ -294,17 +295,17 @@ final class App:NSObject, NSApplicationDelegate {
         count = board.changeCount
         let n = count, pid = target
         close(true)
-        guard ok else { toast("写入失败"); return }
-        guard prefs.value.autoPaste else { toast("已复制，请按 ⌘V"); return }
+        guard ok else { toast(L("写入失败"),warning:true); return }
+        guard prefs.value.autoPaste else { toast(L("已复制，请按 ⌘V")); return }
         guard AXIsProcessTrusted() else {
-            toast("需授权，暂按 ⌘V")
+            toast(L("需授权，暂按 ⌘V"),warning:true)
             if !UserDefaults.standard.bool(forKey:"pastePromptShown") {
                 UserDefaults.standard.set(true,forKey:"pastePromptShown")
                 settings()
             }
             return
         }
-        guard let pid, pid != getpid() else { toast("已复制，请按 ⌘V"); return }
+        guard let pid, pid != getpid() else { toast(L("已复制，请按 ⌘V")); return }
         deliver(pid:pid,change:n,token:animation,retries:6)
     }
     func deliver(pid:pid_t,change:Int,token:Int,retries:Int) {
@@ -319,7 +320,7 @@ final class App:NSObject, NSApplicationDelegate {
             guard active == pid, AXIsProcessTrusted(),
                   let down = CGEvent(keyboardEventSource:nil,virtualKey:CGKeyCode(kVK_ANSI_V),keyDown:true),
                   let up = CGEvent(keyboardEventSource:nil,virtualKey:CGKeyCode(kVK_ANSI_V),keyDown:false)
-            else { self.toast("已复制，请按 ⌘V"); return }
+            else { self.toast(L("已复制，请按 ⌘V")); return }
             down.flags = .maskCommand; up.flags = .maskCommand
             down.postToPid(pid); up.postToPid(pid)
         }

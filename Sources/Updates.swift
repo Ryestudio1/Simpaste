@@ -31,26 +31,26 @@ struct UpdateButton:View {
     @State private var showing = false
     var body:some View {
         VStack(alignment:.leading,spacing:6) {
-            Text("版本 " + current).font(.caption).foregroundStyle(.secondary)
+            Text(L("版本 ") + current).font(.caption).foregroundStyle(.secondary)
             Button {
                 busy = true
                 Task { @MainActor in
                     do {
                         if let tag = try await ReleaseCheck.check(current:current) {
-                            message = "发现新版本 " + tag + "。请前往 GitHub 下载安装包，退出后替换原应用。"
-                        } else { message = "当前版本 " + current + " 已是最新或高于公开版本。" }
-                    } catch { message = "暂时无法检查更新，请稍后重试或查看 GitHub 发布页。" }
+                            message = L("发现新版本 ") + tag + L("。请前往 GitHub 下载安装包，退出后替换原应用。")
+                        } else { message = L("当前版本 ") + current + L(" 已是最新或高于公开版本。") }
+                    } catch { message = L("暂时无法检查更新，请稍后重试或查看 GitHub 发布页。") }
                     busy = false
                     showing = true
                 }
             } label: {
-                Label(busy ? "正在检查…" : "检查更新",systemImage:"arrow.clockwise")
+                Label(busy ? L("正在检查…") : L("检查更新"),systemImage:"arrow.clockwise")
             }.disabled(busy).controlSize(.small)
-            .help("手动访问 GitHub Releases，不发送剪贴板内容")
-            .alert("Simpaste 更新",isPresented:$showing) {
-                Button("查看发布页") { NSWorkspace.shared.open(ReleaseCheck.page) }
-                Button("关闭",role:.cancel) {}
+            .help(L("手动访问 GitHub Releases，不发送剪贴板内容"))
+            .alert(L("Simpaste 更新"),isPresented:$showing) {
+                Button(L("查看发布页")) { NSWorkspace.shared.open(ReleaseCheck.page) }
+                Button(L("关闭"),role:.cancel) {}
             } message: { Text(message) }
-        }.padding(8)
+        }.padding(.vertical,8).padding(.leading,6)
     }
 }

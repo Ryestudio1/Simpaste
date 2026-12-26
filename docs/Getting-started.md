@@ -1,8 +1,8 @@
-[简体中文](新手教程.md) · **English** · [Simpaste home](../README.en.md)
+[简体中文](新手教程.md) · **English** · [Simpaste home](https://github.com/Ryestudio1/Simpaste/blob/main/README.en.md)
 
 # Getting started with Simpaste
 
-Simpaste runs in the menu bar. The interface is in Simplified Chinese, so this guide pairs each setting with the label you’ll see on your Mac.
+Simpaste runs in the menu bar. To switch to English, click the menu bar cat → **设置 → 通用 → 界面语言 → English**. In English, the same controls are under **Settings → General → Language**. Switch at any time without restarting. This changes the interface only. The translation feature still converts English to Simplified Chinese and Chinese to English.
 
 ## Install Simpaste
 
@@ -11,13 +11,13 @@ Simpaste runs in the menu bar. The interface is in Simplified Chinese, so this g
 3. Open the DMG, drag Simpaste into **Applications**, and eject the disk image.
 4. Open Simpaste from Applications. Look for the cat in the menu bar. There’s no Dock icon.
 
-The community build uses an ad hoc signature and has not been notarized by Apple. Check the download source and compare its SHA-256 checksum with the release notes. For version 0.6.2, if the DMG is in Downloads, run this in Terminal.
+The community build uses an ad hoc signature and has not been notarized by Apple. Check the download source and compare its SHA-256 checksum with the release notes. For version 0.7.0, if the DMG is in Downloads, run this in Terminal.
 
 ```sh
-shasum -a 256 ~/Downloads/Simpaste-0.6.2-arm64.dmg
+shasum -a 256 ~/Downloads/Simpaste-0.7.0-arm64.dmg
 ```
 
-If macOS can’t verify the developer and you trust the download, review [Apple’s guidance](https://support.apple.com/en-us/102445) and look for **Open Anyway** in **System Settings → Privacy & Security**. Stop if the checksum differs or macOS reports damage or malware. You can also [build from source](../README.en.md#build-from-source).
+If macOS can’t verify the developer and you trust the download, review [Apple’s guidance](https://support.apple.com/en-us/102445) and look for **Open Anyway** in **System Settings → Privacy & Security**. Stop if the checksum differs or macOS reports damage or malware. You can also [build from source](https://github.com/Ryestudio1/Simpaste/blob/main/README.en.md#build-from-source).
 
 ## Try your first paste
 
@@ -62,7 +62,7 @@ Recognition works with clipboard images and individual supported local image fil
 
 ## Customize the panel
 
-![Settings showing the shortcut, visible row count, appearance, and paste options](images/settings.jpg)
+![Settings showing the shortcut, visible row count, appearance, and paste options](images/settings-en.jpg)
 
 | Settings page | What you can change |
 | --- | --- |

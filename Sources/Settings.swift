@@ -22,7 +22,12 @@ struct Options: Codable, Equatable {
     }()
     var modifier = 0
     var letter = "V"
-    var shortcut:String { Self.modifiers[modifier]+letter }
+    var shortcut:String { Self.modifiers[modifier] + (letter == "空格" ? L(letter) : letter) }
+    private var interfaceLanguage:AppLanguage?
+    var language:AppLanguage {
+        get { interfaceLanguage ?? .simplified }
+        set { interfaceLanguage = newValue }
+    }
     var theme = 0
     var startup = true
     var autoPaste = true
@@ -84,7 +89,7 @@ final class Preferences:ObservableObject {
             else {
                 next.letter = value.letter
                 next.modifier = value.modifier
-                keyError = "无法注册 " + candidate.shortcut + "，请换一个组合。原设置已保留。"
+                keyError = L("无法注册 ") + candidate.shortcut + L("，请换一个组合。原设置已保留。")
             }
         }
         value = next
@@ -99,11 +104,11 @@ final class Preferences:ObservableObject {
         guard let name = Options.codes.first(where:{ $0.value == code })?.key,
               let index = Options.masks.firstIndex(of:mask),
               mask != 0 || (name.hasPrefix("F") && name.count > 1) else {
-            keyError = "请搭配 ⌘、⌥ 或 ⌃，也可以单独使用 F1–F20。"
+            keyError = L("请搭配 ⌘、⌥ 或 ⌃，也可以单独使用 F1–F20。")
             return
         }
         if mask == cmdKey && ["V","C","X","Q","W",",","A","Z","⇥","空格"].contains(name) {
-            keyError = "请避开常用系统或编辑快捷键，试试再加一个修饰键。"
+            keyError = L("请避开常用系统或编辑快捷键，试试再加一个修饰键。")
             return
         }
         var next = value
@@ -114,6 +119,7 @@ final class Preferences:ObservableObject {
     @Published var value:Options {
         didSet {
             guard oldValue != value else { return }
+            AppLanguage.current = value.language
             defaults.set(try? JSONEncoder().encode(value),forKey:"preferences.v1")
             apply?(oldValue,value)
         }
@@ -134,6 +140,7 @@ final class Preferences:ObservableObject {
             defaults.set(try? JSONEncoder().encode(value),forKey:"preferences.v1")
             defaults.removeObject(forKey:"enableRecentStorageOnce")
         }
+        AppLanguage.current = value.language
     }
 }
 
@@ -164,7 +171,7 @@ struct SettingsView:View {
     @State private var reset = false
     @State private var trusted = AXIsProcessTrusted()
     @State private var invalidApp = false
-    private let categories = ["通用","灵动岛","历史记录","隐私","中英互译"]
+    private var categories:[String] { [L("通用"),L("灵动岛"),L("历史记录"),L("隐私"),L("中英互译")] }
     private let icons = ["slider.horizontal.3","capsule.fill","clock.arrow.circlepath","hand.raised.fill","translate"]
     private let colors:[Color] = [.blue,.purple,.orange,.teal,.indigo]
     var body:some View {
@@ -198,13 +205,13 @@ struct SettingsView:View {
                 }
                 Spacer()
                 UpdateButton()
-            }.padding(12).frame(width:166).background(.thinMaterial)
+            }.padding(12).frame(width:p.value.language == .english ? 192 : 166).background(.thinMaterial)
             Divider()
             VStack(spacing:0) {
                 HStack {
                     Text(categories[tab]).font(.title2.bold())
                     Spacer()
-                    Button("恢复默认设置…") { p.recording = false; reset = true }
+                    Button(L("恢复默认设置…")) { p.recording = false; reset = true }
                         .controlSize(.small)
                 }.padding(.horizontal,22).frame(height:58)
                 Divider()
@@ -219,6 +226,8 @@ struct SettingsView:View {
                 }.formStyle(.grouped).toggleStyle(.switch).id(tab)
             }
         }.frame(width:700,height:530)
+        .environment(\.locale,Locale(identifier:p.value.language.rawValue))
+        .id(p.value.language)
         .disabled(showLulu)
         .overlay {
             if showLulu, let image = Self.lulu {
@@ -234,7 +243,7 @@ struct SettingsView:View {
                 }
                 .buttonStyle(.plain)
                 .keyboardShortcut(.cancelAction)
-                .accessibilityLabel("水豚噜噜，点击收起")
+                .accessibilityLabel(L("水豚噜噜，点击收起"))
 
             }
         }
@@ -245,39 +254,45 @@ struct SettingsView:View {
         }
         .onChange(of:p.translationPage,initial:true) { _,show in if show { tab = 4; p.translationPage = false } }
         .task { while !Task.isCancelled { trusted = AXIsProcessTrusted(); try? await Task.sleep(for:.seconds(1)) } }
-        .alert("恢复默认设置？",isPresented:$reset) {
-            Button("取消",role:.cancel) {}
-            Button("恢复默认设置") {
+        .alert(L("恢复默认设置？"),isPresented:$reset) {
+            Button(L("取消"),role:.cancel) {}
+            Button(L("恢复默认设置")) {
                 var initial = Options()
                 initial.excluded = p.value.excluded
                 initial.ignored = p.value.ignored
                 initial.keepHistory = p.value.keepHistory
+                initial.language = p.value.language
                 initial.ocr = p.value.ocr
                 p.commit(initial)
             }
-        } message: { Text("保留收藏、历史保存开关、排除的应用和内容类型。未收藏记录上限恢复为 100 条和 100 MB，会移除超出的旧记录。") }
-        .alert("无法识别这个应用",isPresented:$invalidApp) { Button("好") {} }
+        } message: { Text(L("保留收藏、历史保存开关、排除的应用和内容类型。未收藏记录上限恢复为 100 条和 100 MB，会移除超出的旧记录。")) }
+        .alert(L("无法识别这个应用"),isPresented:$invalidApp) { Button(L("好")) {} }
     }
     @ViewBuilder var general:some View {
-        Section("搜索面板") {
-            LabeledContent("呼出快捷键") {
+        Section(L("搜索面板")) {
+            Picker(L("界面语言"),selection:$p.value.language) {
+                ForEach(AppLanguage.allCases,id:\.self) { language in
+                    Text(verbatim:language.name).tag(language)
+                }
+            }
+            LabeledContent(L("呼出快捷键")) {
                 HStack(spacing:10) {
                     Button {
                         p.keyError = ""
                         p.recording.toggle()
                     } label: {
-                        Label(p.recording ? "按下组合键…" : p.value.shortcut,systemImage:p.recording ? "record.circle" : "keyboard")
+                        Label(p.recording ? L("按下组合键…") : p.value.shortcut,systemImage:p.recording ? "record.circle" : "keyboard")
                             .frame(minWidth:118).monospacedDigit()
                     }.buttonStyle(.borderedProminent).tint(p.recording ? Color.orange : Color.accentColor)
-                    .help("点按后，直接按下新的呼出快捷键")
+                    .help(L("点按后，直接按下新的呼出快捷键"))
                     if p.recording {
-                        Button("取消") { p.recording = false; p.keyError = "" }
+                        Button(L("取消")) { p.recording = false; p.keyError = "" }
                     } else {
-                        Button("恢复默认") {
+                        Button(L("恢复默认")) {
                             var next = p.value
                             next.letter = "V"; next.modifier = 0
                             p.commit(next)
-                        }.help("恢复 ⇧⌘V")
+                        }.help(L("恢复 ⇧⌘V"))
                     }
                 }
             }
@@ -286,86 +301,86 @@ struct SettingsView:View {
                 if p.recording { p.recording = false; p.keyError = "" }
             }
             if !p.keyError.isEmpty { Text(p.keyError).foregroundStyle(.orange) }
-            else if p.recording { Text("按下新的快捷键即可保存，按 Esc 取消。").foregroundStyle(.secondary) }
-            else if p.conflict { Text("快捷键已被占用，请重新选择。仍可从菜单栏打开。").foregroundStyle(.orange) }
-            LabeledContent("面板显示行数") {
-                Text("\(p.value.rows) 行").monospacedDigit()
-                Stepper("面板显示行数",value:$p.value.rows,in:Options.rowRange).labelsHidden()
-            }.help("可选 6–16 行，下次呼出时生效。屏幕空间不足时自动减少。")
-            Picker("外观",selection:$p.value.theme) {
-                Text("跟随系统").tag(0); Text("浅色").tag(1); Text("深色").tag(2)
+            else if p.recording { Text(L("按下新的快捷键即可保存，按 Esc 取消。")).foregroundStyle(.secondary) }
+            else if p.conflict { Text(L("快捷键已被占用，请重新选择。仍可从菜单栏打开。")).foregroundStyle(.orange) }
+            LabeledContent(L("面板显示行数")) {
+                Text(L("%@ 行", String(p.value.rows))).monospacedDigit()
+                Stepper(L("面板显示行数"),value:$p.value.rows,in:Options.rowRange).labelsHidden()
+            }.help(L("可选 6–16 行，下次呼出时生效。屏幕空间不足时自动减少。"))
+            Picker(L("外观"),selection:$p.value.theme) {
+                Text(L("跟随系统")).tag(0); Text(L("浅色")).tag(1); Text(L("深色")).tag(2)
             }
-            Toggle("启动时显示搜索面板",isOn:$p.value.startup)
+            Toggle(L("启动时显示搜索面板"),isOn:$p.value.startup)
         }
         Section {
-            Toggle("按回车或双击时自动粘贴",isOn:$p.value.autoPaste)
-            Toggle("默认粘贴为纯文本",isOn:$p.value.plain)
-        } header:{ Text("粘贴") } footer:{
-            Text((p.value.autoPaste ? "自动粘贴需要辅助功能权限。" : "回车只会复制到剪贴板，按 ⌘V 自行粘贴。") + "⌘ 回车可临时切换文本格式。")
+            Toggle(L("按回车或双击时自动粘贴"),isOn:$p.value.autoPaste)
+            Toggle(L("默认粘贴为纯文本"),isOn:$p.value.plain)
+        } header:{ Text(L("粘贴")) } footer:{
+            Text((p.value.autoPaste ? L("自动粘贴需要辅助功能权限。") : L("回车只会复制到剪贴板，按 ⌘V 自行粘贴。")) + L("⌘ 回车可临时切换文本格式。"))
         }
     }
     @ViewBuilder var island:some View {
         Section {
-            Toggle("复制时显示灵动岛",isOn:$p.value.notify)
-            LabeledContent("提示停留时间") {
+            Toggle(L("复制时显示灵动岛"),isOn:$p.value.notify)
+            LabeledContent(L("提示停留时间")) {
                 Slider(value:$p.value.duration,in:0.5...5,step:0.5).frame(width:180)
-                Text(String(format:"%.1f 秒",p.value.duration)).monospacedDigit().frame(width:56)
+                Text(String(format:L("%.1f 秒"),p.value.duration)).monospacedDigit().frame(width:56)
             }.disabled(!p.value.notify)
-            Toggle("显示图片和颜色缩略图",isOn:$p.value.thumbnails).disabled(!p.value.notify)
+            Toggle(L("显示图片和颜色缩略图"),isOn:$p.value.thumbnails).disabled(!p.value.notify)
         }
         Section {
-            Toggle("神奇效果吸入动画",isOn:$p.value.fly)
-            Picker("动画速度",selection:$p.value.speed) {
-                Text("舒缓").tag(0.7); Text("标准").tag(1.0); Text("快速").tag(1.5)
+            Toggle(L("神奇效果吸入动画"),isOn:$p.value.fly)
+            Picker(L("动画速度"),selection:$p.value.speed) {
+                Text(L("舒缓")).tag(0.7); Text(L("标准")).tag(1.0); Text(L("快速")).tag(1.5)
             }.disabled(!p.value.fly)
-            Toggle("优先从文字选区起飞",isOn:$p.value.selection).disabled(!p.value.fly)
-            Button("预览效果",action:preview)
+            Toggle(L("优先从文字选区起飞"),isOn:$p.value.selection).disabled(!p.value.fly)
+            Button(L("预览效果"),action:preview)
         } footer:{
-            Text(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? "系统已开启减少动态效果，吸入动画将暂停。" : "选区定位需要辅助功能权限。无法定位时从鼠标旁起飞。")
+            Text(NSWorkspace.shared.accessibilityDisplayShouldReduceMotion ? L("系统已开启减少动态效果，吸入动画将暂停。") : L("选区定位需要辅助功能权限。无法定位时从鼠标旁起飞。"))
         }.disabled(!p.value.notify)
     }
     @ViewBuilder var history:some View {
         Section {
-            Toggle("退出后保留未收藏记录",isOn:$p.value.keepHistory)
+            Toggle(L("退出后保留未收藏记录"),isOn:$p.value.keepHistory)
         } footer:{
-            Text("开启后，当前和新增记录会保存在本机，未额外加密。关闭会删除未收藏记录的磁盘副本，当前列表保留至退出。")
+            Text(L("开启后，当前和新增记录会保存在本机，未额外加密。关闭会删除未收藏记录的磁盘副本，当前列表保留至退出。"))
         }
         Section {
-            Picker("未收藏记录上限",selection:$p.value.limit) {
-                ForEach([10,25,50,100,200,500],id:\.self) { Text("\($0) 条").tag($0) }
+            Picker(L("未收藏记录上限"),selection:$p.value.limit) {
+                ForEach([10,25,50,100,200,500],id:\.self) { Text(L("%@ 条", String($0))).tag($0) }
             }
             CapacityField(value:$p.value.capacityMB)
         } footer:{
-            Text("按条数和容量保留最近的内容。单条最多 40 MB，超出总容量的单条内容会跳过。收藏不计入上限。")
+            Text(L("按条数和容量保留最近的内容。单条最多 40 MB，超出总容量的单条内容会跳过。收藏不计入上限。"))
         }
         Section {
-            Toggle("自动识别图中文字",systemImage:"text.viewfinder",isOn:$p.value.ocr)
-        } header:{ Text("离线识字") } footer:{
-            Text("使用本机 Vision 识别截图、图片及单个本地图片文件。文字可搜索，按 ⌥ 回车只粘贴文字。关闭后清除内存中的识别结果。")
+            Toggle(L("自动识别图中文字"),systemImage:"text.viewfinder",isOn:$p.value.ocr)
+        } header:{ Text(L("离线识字")) } footer:{
+            Text(L("使用本机 Vision 识别截图、图片及单个本地图片文件。文字可搜索，按 ⌥ 回车只粘贴文字。关闭后清除内存中的识别结果。"))
         }
-        Section("记录的内容类型") {
+        Section(L("记录的内容类型")) {
             ForEach(["文本","链接","图片","文件","颜色"],id:\.self) { kind in
-                Toggle(kind,isOn:Binding(get:{ !p.value.ignored.contains(kind) },set:{ enabled in
+                Toggle(L(kind),isOn:Binding(get:{ !p.value.ignored.contains(kind) },set:{ enabled in
                     if enabled { p.value.ignored.remove(kind) } else { p.value.ignored.insert(kind) }
                 }))
             }
         }
     }
     @ViewBuilder var privacy:some View {
-        Section("辅助功能") {
-            LabeledContent(trusted ? "已授权":"未授权") { Button("打开系统设置…",action:permission) }
+        Section(L("辅助功能")) {
+            LabeledContent(trusted ? L("已授权"):L("未授权")) { Button(L("打开系统设置…"),action:permission) }
         }
         Section {
             ForEach(p.value.excluded.keys.sorted(),id:\.self) { id in
                 HStack {
                     Text(p.value.excluded[id] ?? id).help(id)
                     Spacer()
-                    Button { p.value.excluded.removeValue(forKey:id) } label:{ Image(systemName:"minus.circle") }.buttonStyle(.borderless).help("移除排除项")
+                    Button { p.value.excluded.removeValue(forKey:id) } label:{ Image(systemName:"minus.circle") }.buttonStyle(.borderless).help(L("移除排除项"))
                 }
             }
-            Button("添加应用…",action:chooseApp)
-        } header:{ Text("不记录这些应用") } footer:{
-            Text("根据检测到复制时的前台应用判断，快速切换窗口或后台复制可能误判。处理敏感内容时，建议在菜单栏暂停记录。")
+            Button(L("添加应用…"),action:chooseApp)
+        } header:{ Text(L("不记录这些应用")) } footer:{
+            Text(L("根据检测到复制时的前台应用判断，快速切换窗口或后台复制可能误判。处理敏感内容时，建议在菜单栏暂停记录。"))
         }
     }
     func chooseApp() {
@@ -390,14 +405,14 @@ private struct CapacityField: View {
         draft = String(value)
     }
     var body: some View {
-        LabeledContent("未收藏总容量") {
+        LabeledContent(L("未收藏总容量")) {
             HStack(spacing:8) {
                 if editing && !Options.capacityRange.contains(Int(draft) ?? 0) {
-                    Text("请输入 1–4096").foregroundStyle(.orange).font(.caption)
+                    Text(L("请输入 1–4096")).foregroundStyle(.orange).font(.caption)
                 }
                 TextField("",text:$draft)
                     .labelsHidden()
-                    .accessibilityLabel("未收藏总容量（MB）")
+                    .accessibilityLabel(L("未收藏总容量（MB）"))
                     .textFieldStyle(.roundedBorder).multilineTextAlignment(.trailing)
                     .monospacedDigit().frame(width:78).focused($editing)
                     .onSubmit { save(); editing = false }
@@ -414,18 +429,18 @@ private struct CapacityField: View {
                         }
                     }
                     Divider()
-                    Button("自定义…") { DispatchQueue.main.async { editing = true } }
+                    Button(L("自定义…")) { DispatchQueue.main.async { editing = true } }
                 } label: {
                     Image(systemName:"chevron.down").font(.system(size:10,weight:.semibold))
                         .frame(width:21,height:21).background(.primary.opacity(0.07),in:Circle())
                 }
                 .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-                .accessibilityLabel("选择容量").help("选择容量或自定义")
+                .accessibilityLabel(L("选择容量")).help(L("选择容量或自定义"))
             }
         }.onAppear { draft = String(value) }
         .onChange(of:value) { _,n in draft = String(n) }
         .onChange(of:editing) { _,focused in if !focused { save() } }
         .onDisappear { if editing { save() } }
-        .help("输入 1 到 4096 的整数，按回车保存")
+        .help(L("输入 1 到 4096 的整数，按回车保存"))
     }
 }

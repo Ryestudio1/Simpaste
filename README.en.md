@@ -13,14 +13,14 @@
   <a href="docs/Getting-started.md"><img src="https://img.shields.io/badge/macOS-26%2B-1386BC?style=plastic&amp;logo=apple&amp;logoColor=white" alt="macOS 26+"></a>
   <a href="docs/Getting-started.md"><img src="https://img.shields.io/badge/Apple%20Silicon-arm64-1386BC?style=plastic" alt="Apple silicon arm64"></a>
   <a href="https://github.com/Ryestudio1/Simpaste/tree/main/Sources"><img src="https://img.shields.io/badge/Swift-SwiftUI%20%2B%20AppKit-E85D35?style=plastic&amp;logo=swift&amp;logoColor=white" alt="SwiftUI and AppKit"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-219653?style=plastic" alt="MIT license"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MITNC--1.0-B45309?style=plastic" alt="MITNC-1.0 license"></a>
 </p>
 
 A clipboard manager for Apple silicon Macs. Find a line you copied earlier, search the words in a screenshot, or paste a translation without leaving the app you’re working in.
 
 **[Download for macOS](https://github.com/Ryestudio1/Simpaste/releases/latest)** · [Getting started](docs/Getting-started.md) · [What’s new](CHANGELOG.en.md) · [Report an issue](https://github.com/Ryestudio1/Simpaste/issues)
 
-Requires macOS 26 or later. Free and open source. No account required. **The app interface is in Simplified Chinese.** The [English guide](docs/Getting-started.md) includes the onscreen labels so you can find each setting.
+Requires macOS 26 or later. Free to use. No account required. The interface supports **English, Simplified Chinese and Traditional Chinese**. To switch from the default, click the menu bar cat → 设置 → 通用 → 界面语言 → English. Your choice takes effect immediately and persists across launches.
 
 ## One shortcut, two ways to paste
 
@@ -75,4 +75,5 @@ Give the project a star or tell us what would make your next paste easier. Use s
 
 ## License
 
-The [MIT license](LICENSE) covers the source code. Icons, illustrations, and promotional artwork are covered separately in the [visual asset notice](Assets/NOTICE.md#visual-assets).
+Starting with 0.7.0, Simpaste is source-available under [MITNC-1.0 (MIT + NO CLAUDE)](LICENSE). Section 2 excludes Anthropic and other specified parties. Eligible licensees may use the software commercially and redistribute it subject to the license, including its notice and flow-down requirements. Earlier releases retain their original terms.
+Icons, illustrations, and promotional artwork are covered separately in the [visual asset notice](Assets/NOTICE.md#visual-assets).

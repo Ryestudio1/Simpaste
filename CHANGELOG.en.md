@@ -2,6 +2,12 @@
 
 # Release history
 
+## 0.7.0 · Three interface languages
+
+- Choose English, Simplified Chinese or Traditional Chinese in Settings → General → Language. From the default interface, choose 设置 → 通用 → 界面语言 → English.
+- Menus, search, notifications and settings update immediately. History, favorites, filters and translation direction stay the same.
+- This release adopts [MITNC-1.0](LICENSE). Section 2 excludes Anthropic and other specified parties. Earlier versions retain their original licenses.
+
 ## 0.6.2 · Chinese–English translation and local history
 
 - **Choose what to paste.** Copy English or Chinese text, then press Return for the original or Option–Return for the translation. With images, Option–Return still extracts text.

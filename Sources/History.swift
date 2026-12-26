@@ -31,8 +31,8 @@ struct Clip: Codable, Identifiable {
         }
     }
     var title: String {
-        if let first = files.first { return first.lastPathComponent + (files.count > 1 ? " 等 \(files.count) 项" : "") }
-        if data != nil { return (["public.png":"PNG","public.tiff":"TIFF","public.jpeg":"JPEG","public.heic":"HEIC"][format] ?? "") + " 图片" }
+        if let first = files.first { return first.lastPathComponent + (files.count > 1 ? L(" 等 %@ 项", String(files.count)) : "") }
+        if data != nil { return (["public.png":"PNG","public.tiff":"TIFF","public.jpeg":"JPEG","public.heic":"HEIC"][format] ?? "") + L(" 图片") }
         return String(text.prefix(160)).trimmingCharacters(in:.whitespacesAndNewlines).replacingOccurrences(of:"\n",with:" ")
     }
     var plain: String { files.isEmpty ? text : files.map(\.path).joined(separator:"\n") }
@@ -93,7 +93,7 @@ final class History: ObservableObject {
         if let data = try? Data(contentsOf:file), let clips = try? JSONDecoder().decode([Clip].self,from:data) { items = clips }
     }
     var results:[Clip] {
-        items.filter { (!stars || $0.favorite) && (query.isEmpty || $0.plain.localizedStandardContains(query) || $0.title.localizedStandardContains(query) || $0.kind.contains(query) || recognized[$0.id]?.text?.localizedStandardContains(query) == true) }
+        items.filter { (!stars || $0.favorite) && (query.isEmpty || $0.plain.localizedStandardContains(query) || $0.title.localizedStandardContains(query) || L($0.kind).localizedStandardContains(query) || recognized[$0.id]?.text?.localizedStandardContains(query) == true) }
     }
     var current: Clip? { let r = results; return r.indices.contains(index) ? r[index] : nil }
     func add(_ clip:Clip,limit:Int = 100,capacity:Int = 100_000_000) {
@@ -149,7 +149,7 @@ final class History: ObservableObject {
             do {
                 try FileManager.default.createDirectory(at:file.deletingLastPathComponent(),withIntermediateDirectories:true,attributes:[.posixPermissions:0o700])
                 try JSONEncoder().encode(items.filter(\.favorite)).write(to:file,options:.atomic)
-            } catch { items = prior; notice = "收藏保存失败"; return }
+            } catch { items = prior; notice = L("收藏保存失败"); return }
         }
         trimAndSave()
         index = min(index,max(0,results.count-1)); expanded = false

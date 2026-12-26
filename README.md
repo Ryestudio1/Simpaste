@@ -14,8 +14,10 @@
   <a href="docs/新手教程.md"><img src="https://img.shields.io/badge/macOS-26%2B-1386BC?style=plastic&amp;logo=apple&amp;logoColor=white" alt="macOS 26 及以上"></a>
   <a href="docs/新手教程.md"><img src="https://img.shields.io/badge/Apple%20Silicon-arm64-1386BC?style=plastic" alt="Apple 芯片 arm64"></a>
   <a href="https://github.com/Ryestudio1/Simpaste/tree/main/Sources"><img src="https://img.shields.io/badge/Swift-SwiftUI%20%2B%20AppKit-E85D35?style=plastic&amp;logo=swift&amp;logoColor=white" alt="SwiftUI 和 AppKit"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-219653?style=plastic" alt="MIT 许可证"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MITNC--1.0-B45309?style=plastic" alt="MITNC-1.0 许可证"></a>
 </p>
+
+**界面语言**　点击菜单栏小猫 → 设置 → 通用 → 界面语言，即可切换 English、简体中文或繁體中文。选择立即生效，重启后保留。
 
 ## 按一次 ⇧ ⌘ V，找回刚才复制的内容
 
@@ -83,4 +85,6 @@ open build/Simpaste.app
 
 ## 许可
 
-源码采用 [MIT](LICENSE) 许可证。图标、插画和宣传图见[视觉素材说明](Assets/NOTICE.md)。
+从 0.7.0 起，Simpaste 以 [MITNC-1.0（MIT + NO CLAUDE）](LICENSE) 公开源码。第 2 条排除 Anthropic 及其他指定主体。其他获授权者可按条款商用和分发，分发时须保留版权、许可声明及第 2 条限制。旧版本以随附的许可为准。
+
+图标、插画和宣传图见[视觉素材说明](Assets/NOTICE.md)。
