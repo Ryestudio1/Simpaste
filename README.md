@@ -1,10 +1,18 @@
 **简体中文** · [English](README.en.md)
 
-![Simpaste · 复制过的，随时找回。搜索面板展示中英文对照和本地历史](docs/images/simpaste.jpg)
+# Simpaste
 
-<h1 align="center">Simpaste</h1>
-<p align="center">一只住在 Mac 菜单栏里的小猫，帮你找回文字、截图和文件。</p>
+**不用离开当前应用，就能找回之前复制的内容、搜索截图里的字，或直接粘贴译文。**
+
+Simpaste 是一款免费的 Mac 剪贴板管理器，适用于运行 macOS 26 或更高版本的 Apple 芯片 Mac。在需要粘贴的地方按 **⇧ ⌘ V**，就能直接查找和使用历史记录。
+
+- **找回被覆盖的内容**　刚复制完地址，又复制了链接？输入街道名就能找回地址。文件名、路径和网址也能搜。
+- **用关键词搜截图**　只记得活动海报上的一个词，也能找到那张图。发给朋友用原图，写进日历只取文字。
+- **中英对照，按需粘贴**　原文和译文在同一个面板里，按 **回车** 用原文，按 **⌥ 回车** 用译文，省去切换翻译应用的步骤。
+- **内容留在本机**　无需账号。截图识字在本机完成，下载语言包后也能离线翻译。哪些应用不记录、退出后留下什么，都由你决定。
+
 <p align="center"><strong><a href="https://github.com/Ryestudio1/Simpaste/releases/latest">下载 macOS 安装包</a></strong>　·　<a href="docs/新手教程.md">新手教程</a>　·　<a href="CHANGELOG.md">更新日志</a>　·　<a href="https://github.com/Ryestudio1/Simpaste/issues">反馈问题</a></p>
+
 <p align="center">
   <a href="https://github.com/Ryestudio1/Simpaste/releases/latest"><img src="https://img.shields.io/github/v/release/Ryestudio1/Simpaste?style=plastic&amp;logo=github&amp;label=release&amp;color=087FB8" alt="最新版本"></a>
   <a href="https://github.com/Ryestudio1/Simpaste/releases"><img src="https://img.shields.io/github/downloads/Ryestudio1/Simpaste/total?style=plastic&amp;filter=*.dmg&amp;label=DMG%20downloads&amp;color=087FB8" alt="DMG 累计下载量"></a>
@@ -17,7 +25,56 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MITNC--1.0-B45309?style=plastic" alt="MITNC-1.0 许可证"></a>
 </p>
 
-[边框皮肤](#给剪贴板换个季节) · [截图取字](#只记得截图里的一句话) · [语言与历史](#让面板适合你的习惯) · [安装与升级](#安装与升级)
+![Simpaste · 复制过的，随时找回。搜索面板展示中英文对照和本地历史](docs/images/simpaste.jpg)
+
+[快捷粘贴](#一条记录两种粘贴方式) · [截图取字](#只记得截图里的一句话) · [本地历史](#明天还要用的内容怎么留) · [个性设置](#让面板适合你的习惯) · [边框皮肤](#给剪贴板换个季节) · [安装与升级](#安装与升级)
+
+## 一条记录，两种粘贴方式
+
+复制一句「明天下午三点，我们在咖啡馆见。」打开面板搜 `咖啡馆`，右侧就会同时显示中文原文和英文译文。用方向键选中记录，再按需要选择粘贴方式。
+
+| 你复制了 | 回车 | ⌥ 回车 |
+| --- | --- | --- |
+| 一句中文或英文 | 粘贴原文 | 粘贴另一种语言的译文 |
+| 一张截图 | 粘贴图片 | 粘贴图片中的文字 |
+
+没有开启自动粘贴时，选中的内容会写入系统剪贴板，再按 **⌘ V** 即可。首次翻译可能需要到「设置 → 中英互译」下载系统语言包。
+
+### 只记得截图里的一句话？
+
+用 **⌃ ⇧ ⌘ 4** 框选活动海报，直接复制到剪贴板。等本机 Vision 识别完成，搜索 `Workshop`，就能找到下图这张活动卡，看到时间和房间号。
+
+![搜索 Workshop 找到写着 Design Workshop 的截图，右侧显示周六 14:30 和 Room 302](docs/images/ocr.jpg)
+
+发给朋友时，按 **回车** 取原图。写进日历时，按 **⌥ 回车** 只取文字。数字和网址建议先点「查看文字」核对。
+
+## 明天还要用的内容，怎么留？
+
+按 **⌘ D** 收藏常用地址、模板或配色。收藏单独保存，不占历史额度。未收藏记录默认退出即清空。想跨重启保留，请打开「设置 → 历史记录 → 退出后保留未收藏记录」。
+
+<details>
+<summary>查看本地历史、容量上限和离线识字设置</summary>
+
+![历史记录设置，展示保留开关、100 条和 100 MB 默认上限及本机 OCR](docs/images/history.jpg)
+
+默认上限为 **100 条、100 MB**。降低上限可能立即移除旧记录。关闭保存会删除未收藏记录的磁盘副本，当前列表保留至退出。
+
+</details>
+
+## 让面板适合你的习惯
+
+**界面语言 · 0.7.0**　打开「设置 → 通用 → 界面语言」，可在简体中文、繁體中文和 English 之间即时切换。重启后保留选择，原文和翻译方向不变。
+
+**面板与粘贴 · 0.6.2**　面板默认显示 9 行，可选 6–16 行。还可以更换呼出快捷键，设置纯文本粘贴，或在「灵动岛」预览复制内容从选区飞向屏幕顶部的动画。提示会避开摄像头区域。
+
+<details>
+<summary>查看简体中文、繁體中文和 English 三套界面</summary>
+
+| 简体中文 | 繁體中文 | English |
+| --- | --- | --- |
+| ![简体中文通用设置](docs/images/settings.jpg) | ![繁體中文一般設定](docs/images/settings-hant.jpg) | ![English General settings](docs/images/settings-en.jpg) |
+
+</details>
 
 ## 给剪贴板换个季节
 
@@ -36,53 +93,6 @@
 <summary>查看皮肤选择器和模板导出入口</summary>
 
 ![边框皮肤设置，展示圣诞节预览、装饰强度、导入图片和导出模板](docs/images/frames.jpg)
-
-</details>
-
-## 按一次 ⇧ ⌘ V，找回刚才复制的内容
-
-打开面板，输入关键词或用方向键选中记录。**回车**取回原内容，**⌥ 回车**取回译文或图片里的文字。
-
-| 你复制了 | 回车 | ⌥ 回车 |
-| --- | --- | --- |
-| 一句中文或英文 | 粘贴原文 | 粘贴另一种语言的译文 |
-| 一张截图 | 粘贴图片 | 粘贴图片中的文字 |
-
-没有开启自动粘贴时，选中的内容会写入系统剪贴板，再按 **⌘ V** 即可。首次翻译可能需要到「设置 → 中英互译」下载系统语言包。
-
-### 只记得截图里的一句话？
-
-用 **⌃ ⇧ ⌘ 4** 框选活动海报，直接复制到剪贴板。等本机 Vision 识别完成，搜索 `Workshop`，就能找到下图这张活动卡，看到时间和房间号。
-
-![搜索 Workshop 找到写着 Design Workshop 的截图，右侧显示周六 14:30 和 Room 302](docs/images/ocr.jpg)
-
-发给朋友时，按 **回车** 取原图。写进日历时，按 **⌥ 回车** 只取文字。数字和网址建议先点「查看文字」核对。
-
-## 让面板适合你的习惯
-
-**界面语言 · 0.7.0**　打开「设置 → 通用 → 界面语言」，可在简体中文、繁體中文和 English 之间即时切换。重启后保留选择，原文和翻译方向不变。
-
-**面板与粘贴 · 0.6.2**　面板默认显示 9 行，可选 6–16 行。还可以更换呼出快捷键，设置纯文本粘贴，或在「灵动岛」预览复制内容从选区飞向屏幕顶部的动画。提示会避开摄像头区域。
-
-<details>
-<summary>查看简体中文、繁體中文和 English 三套界面</summary>
-
-| 简体中文 | 繁體中文 | English |
-| --- | --- | --- |
-| ![简体中文通用设置](docs/images/settings.jpg) | ![繁體中文一般設定](docs/images/settings-hant.jpg) | ![English General settings](docs/images/settings-en.jpg) |
-
-</details>
-
-### 明天还要用的内容，怎么留？
-
-按 **⌘ D** 收藏常用地址、模板或配色。收藏单独保存，不占历史额度。未收藏记录默认退出即清空。想跨重启保留，请打开「设置 → 历史记录 → 退出后保留未收藏记录」。
-
-<details>
-<summary>查看本地历史、容量上限和离线识字设置</summary>
-
-![历史记录设置，展示保留开关、100 条和 100 MB 默认上限及本机 OCR](docs/images/history.jpg)
-
-默认上限为 **100 条、100 MB**。降低上限可能立即移除旧记录。关闭保存会删除未收藏记录的磁盘副本，当前列表保留至退出。
 
 </details>
 
