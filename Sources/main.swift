@@ -151,7 +151,7 @@ final class App:NSObject, NSApplicationDelegate {
             openPreferences()
             if !AXIsProcessTrusted() { settings() }
         } else if CommandLine.arguments.contains("--translation-settings") { prefs.translationPage = true; openPreferences()
-        } else if CommandLine.arguments.contains("--history-settings") || CommandLine.arguments.contains("--settings") { openPreferences() } else if prefs.value.startup { show() }
+        } else if CommandLine.arguments.contains("--skin-settings") || CommandLine.arguments.contains("--history-settings") || CommandLine.arguments.contains("--settings") { openPreferences() } else if prefs.value.startup { show() }
     }
     func applicationShouldHandleReopen(_ sender:NSApplication,hasVisibleWindows flag:Bool)->Bool { show(); return true }
     func menu() {

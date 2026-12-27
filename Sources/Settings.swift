@@ -28,6 +28,11 @@ struct Options: Codable, Equatable {
         get { interfaceLanguage ?? .simplified }
         set { interfaceLanguage = newValue }
     }
+    private var borderSkin:SkinStyle?
+    var skin:SkinStyle {
+        get { borderSkin ?? SkinStyle() }
+        set { borderSkin = newValue }
+    }
     var theme = 0
     var startup = true
     var autoPaste = true
@@ -73,6 +78,7 @@ struct Options: Codable, Equatable {
 }
 
 final class Preferences:ObservableObject {
+    let skinImage = SkinImage()
     let defaults:UserDefaults
     var apply:((Options,Options)->Void)?
     @Published var translationPage = false
@@ -160,20 +166,20 @@ struct SettingsView:View {
     @State private var clicks = LogoClicks()
     @State private var showLulu = false
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    private static let lulu = Bundle.main.url(forResource:"Lulu",withExtension:"png").flatMap { NSImage(contentsOf:$0) }
+    private static let lulu = LuluBorder.portrait
     private func dismissLulu() {
         withAnimation(.easeOut(duration:0.16)) { showLulu = false }
     }
     @ObservedObject var p:Preferences
     let preview:()->Void
     let permission:()->Void
-    @State private var tab = CommandLine.arguments.contains("--history-settings") ? 2 : CommandLine.arguments.contains("--setup-paste") ? 3 : 0
+    @State private var tab = CommandLine.arguments.contains("--skin-settings") ? 5 : CommandLine.arguments.contains("--history-settings") ? 2 : CommandLine.arguments.contains("--setup-paste") ? 3 : 0
     @State private var reset = false
     @State private var trusted = AXIsProcessTrusted()
     @State private var invalidApp = false
-    private var categories:[String] { [L("通用"),L("灵动岛"),L("历史记录"),L("隐私"),L("中英互译")] }
-    private let icons = ["slider.horizontal.3","capsule.fill","clock.arrow.circlepath","hand.raised.fill","translate"]
-    private let colors:[Color] = [.blue,.purple,.orange,.teal,.indigo]
+    private var categories:[String] { [L("通用"),L("灵动岛"),L("历史记录"),L("隐私"),L("中英互译"),L("边框皮肤")] }
+    private let icons = ["slider.horizontal.3","capsule.fill","clock.arrow.circlepath","hand.raised.fill","translate","paintpalette.fill"]
+    private let colors:[Color] = [.blue,.purple,.orange,.teal,.indigo,.pink]
     var body:some View {
         HStack(spacing:0) {
             VStack(alignment:.leading,spacing:6) {
@@ -221,7 +227,8 @@ struct SettingsView:View {
                     case 1: island
                     case 2: history
                     case 3: privacy
-                    default: TranslationSettings(p:p)
+                    case 4: TranslationSettings(p:p)
+                    default: SkinSettings(p:p,library:p.skinImage)
                     }
                 }.formStyle(.grouped).toggleStyle(.switch).id(tab)
             }

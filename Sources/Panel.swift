@@ -38,7 +38,7 @@ struct Palette: View {
                 }.help(L("只看收藏"))
                 Button(action:settings) { Image(systemName:"gearshape").font(.title3).foregroundStyle(.secondary) }.help(L("设置 ⌘,"))
                 if h.shortcut { Text(p.value.shortcut).font(.callout).foregroundStyle(.secondary).padding(6).background(.primary.opacity(0.07),in:RoundedRectangle(cornerRadius:7)) }
-            }.padding(.horizontal,24).frame(height:72)
+            }.padding(.leading,p.value.skin.choice == .lulu ? 78 : (p.value.skin.choice.resolved.festive ? 42 : 24)).padding(.trailing,p.value.skin.choice == .lulu ? 29 : (p.value.skin.choice.resolved.festive ? 42 : 24)).frame(height:72)
             Divider()
             if let c = h.current {
                 HStack(spacing:0) {
@@ -56,7 +56,7 @@ struct Palette: View {
                                                 if item.favorite { Image(systemName:"star.fill").font(.caption) }
                                                 Text(item.date,format:.dateTime.hour().minute()).font(.caption).opacity(0.72)
                                             }.padding(.horizontal,10).frame(height:Self.rowHeight - 1).contentShape(Rectangle())
-                                            .background(i == h.index ? Color.accentColor : .clear,in:RoundedRectangle(cornerRadius:8))
+                                            .background(i == h.index ? p.value.skin.choice.selectionColor : .clear,in:RoundedRectangle(cornerRadius:8))
                                             .foregroundStyle(i == h.index ? Color.white : .primary)
                                             .onTapGesture(count:2) { paste(item,false) }
                                             .simultaneousGesture(TapGesture().onEnded { h.index = i; focus = true })
@@ -132,8 +132,9 @@ struct Palette: View {
                 }
                 else if h.paused { Text(L("已暂停")) }
                 else { Text(L("↑ ↓  选择")); Text(h.expanded ? L("Esc  收起"):h.query.isEmpty ? L("空格  预览"):p.value.autoPaste ? L("双击  粘贴"):L("双击  复制")); Text(p.value.autoPaste ? L("↩  粘贴"):L("↩  复制")) }
-            }.foregroundStyle(.secondary).padding(.horizontal,22).frame(height:42)
+            }.foregroundStyle(.secondary).padding(.leading,22).padding(.trailing,p.value.skin.choice == .plain ? 22 : (p.value.skin.choice == .lulu ? 46 : 40)).frame(height:42)
         }.buttonStyle(.plain).frame(width:736).glassEffect(.regular,in:RoundedRectangle(cornerRadius:30))
+        .overlay { SkinFrame(style:p.value.skin,image:p.skinImage.image) }
         .environment(\.locale,Locale(identifier:p.value.language.rawValue))
         .onAppear { focus = true }
     }

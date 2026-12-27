@@ -22,6 +22,8 @@ A clipboard manager for Apple silicon Macs. Find a line you copied earlier, sear
 
 Requires macOS 26 or later. Free to use. No account required. The interface supports **English, Simplified Chinese and Traditional Chinese**. To switch from the default, click the menu bar cat → 设置 → 通用 → 界面语言 → English. Your choice takes effect immediately and persists across launches.
 
+**New in 0.7.1** · Choose holiday, seasonal, Lulu or custom artwork in Settings → Frame Skins. If an older version can’t check for updates, download this release manually.
+
 ## One shortcut, two ways to paste
 
 Press **Shift–Command–V** to open your history. Type a keyword or use the arrow keys to select an item. Check the preview, then choose what to paste.

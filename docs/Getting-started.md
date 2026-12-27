@@ -11,10 +11,10 @@ Simpaste runs in the menu bar. To switch to English, click the menu bar cat → 
 3. Open the DMG, drag Simpaste into **Applications**, and eject the disk image.
 4. Open Simpaste from Applications. Look for the cat in the menu bar. There’s no Dock icon.
 
-The community build uses an ad hoc signature and has not been notarized by Apple. Check the download source and compare its SHA-256 checksum with the release notes. For version 0.7.0, if the DMG is in Downloads, run this in Terminal.
+The community build uses an ad hoc signature and has not been notarized by Apple. Check the download source and compare its SHA-256 checksum with the release notes. For version 0.7.1, if the DMG is in Downloads, run this in Terminal.
 
 ```sh
-shasum -a 256 ~/Downloads/Simpaste-0.7.0-arm64.dmg
+shasum -a 256 ~/Downloads/Simpaste-0.7.1-arm64.dmg
 ```
 
 If macOS can’t verify the developer and you trust the download, review [Apple’s guidance](https://support.apple.com/en-us/102445) and look for **Open Anyway** in **System Settings → Privacy & Security**. Stop if the checksum differs or macOS reports damage or malware. You can also [build from source](https://github.com/Ryestudio1/Simpaste/blob/main/README.en.md#build-from-source).
@@ -100,3 +100,7 @@ Simpaste skips some clipboard items marked confidential. It can’t recognize ev
 Click **检查更新** (Check for updates) at the bottom of Settings to query GitHub Releases. No clipboard content is sent. Download the new DMG, quit Simpaste using **退出 Simpaste**, and replace the app in Applications.
 
 **Upgrading from 0.4.3?** Favorite important clips before quitting. That version keeps other clips only in memory. On versions with optional history storage, enable it before quitting if you want to keep recent items. If automatic paste stops working after an update, check Accessibility access again.
+
+## Frame skins and updates
+
+Open Settings → Frame Skins. Choose Lunar New Year, Christmas, Lulu, a seasonal theme or a custom image. Auto switches for Lunar New Year’s Eve through the seventh day of the first lunar month and for December 20–26. Update checks fall back to the official GitHub release page if the API is rate-limited.

@@ -2,6 +2,12 @@
 
 # Release history
 
+## 0.7.1 · Holiday frames and more reliable update checks
+
+- Choose Lunar New Year lanterns, Christmas garlands, seasonal frames or Lulu in Settings → Frame Skins. Import local artwork or export a transparent template.
+- Auto switches from Lunar New Year’s Eve through day seven and on December 20–26. Manually selected skins stay in place.
+- If the GitHub API is rate-limited or unavailable, Simpaste checks the official release page for the latest version.
+
 ## 0.7.0 · Three interface languages
 
 - Choose English, Simplified Chinese or Traditional Chinese in Settings → General → Language. From the default interface, choose 设置 → 通用 → 界面语言 → English.
