@@ -20,9 +20,29 @@ A clipboard manager for Apple silicon Macs. Find a line you copied earlier, sear
 
 **[Download for macOS](https://github.com/Ryestudio1/Simpaste/releases/latest)** · [Getting started](docs/Getting-started.md) · [What’s new](CHANGELOG.en.md) · [Report an issue](https://github.com/Ryestudio1/Simpaste/issues)
 
-Requires macOS 26 or later. Free to use. No account required. The interface supports **English, Simplified Chinese and Traditional Chinese**. To switch from the default, click the menu bar cat → 设置 → 通用 → 界面语言 → English. Your choice takes effect immediately and persists across launches.
+Apple silicon · macOS 26 or later · Free to use · No account required
 
-**New in 0.7.1** · Choose holiday, seasonal, Lulu or custom artwork in Settings → Frame Skins. If an older version can’t check for updates, download this release manually.
+[Frame skins](#a-frame-for-every-season) · [Screenshot search](#find-a-screenshot-by-a-single-word) · [Languages and history](#make-the-panel-yours) · [Install or update](#install-or-update)
+
+## A frame for every season
+
+**New in 0.7.1** · Click the menu bar cat and open **Settings → Frame Skins**. Choose **Auto** to follow the seasons, or pick a favorite to keep year-round. Lulu the capybara brings an acorn to the search bar.
+
+![Spring blossoms, summer waves, autumn leaves, winter snow, Lunar New Year, Christmas, Lulu and a custom gradient frame](docs/images/gallery-en.jpg)
+
+| To get this look | What to choose |
+| --- | --- |
+| Lanterns and Christmas lights | Auto shows lanterns from Lunar New Year’s Eve through the seventh day of the lunar year and Christmas lights on December 20–26. Manual choices stay in place. |
+| A border made from your photo | Drop a PNG, JPEG or HEIC image onto the preview. Choose **Fill and crop**, then adjust edge width and opacity. Images stay on your Mac. |
+| Your own illustration | Export a **1472 × 888 px** PNG template. Draw around the edges, leave the center transparent, then import it and choose **Fit template**. |
+| The original glass panel | Choose **Plain** to hide the decorations. |
+
+<details>
+<summary>See the skin picker and template controls</summary>
+
+![Frame Skins showing the Christmas preview, opacity slider, image import and template export](docs/images/frames-en.jpg)
+
+</details>
 
 ## One shortcut, two ways to paste
 
@@ -35,17 +55,47 @@ Press **Shift–Command–V** to open your history. Type a keyword or use the ar
 
 If automatic paste is off or Accessibility access is unavailable, Simpaste puts your selection on the clipboard. Press **Command–V** in the destination app.
 
-## Find a screenshot by what it says
+### Find a screenshot by a single word
 
-Press **Control–Shift–Command–4** and select a region to copy it. Once Apple Vision finishes reading the image on your Mac, search for a word from the screenshot. Preview the recognized text to double-check numbers and URLs.
+Press **Control–Shift–Command–4** and drag over an event flyer to copy it. Once Apple Vision reads the image on your Mac, search for `Workshop` to find the time and room number.
 
-## Decide what stays on your Mac
+![Searching for Workshop finds a Design Workshop card that says Saturday, 14:30, Room 302](docs/images/ocr-en.jpg)
 
-Press **Command–D** to favorite a clip. Favorites survive restarts. Other clips stay in memory by default and disappear when you quit. You can [keep recent clips between sessions](docs/Getting-started.md#keep-or-clear-history) and set limits by count and size.
+Press **Return** to share the original image or **Option–Return** to put the text into a calendar entry. Choose **Show Text** to check numbers and URLs first.
+
+## Make the panel yours
+
+**Interface languages · 0.7.0** · Switch between English, Simplified Chinese and Traditional Chinese without restarting. From the default interface, click the menu bar cat → **设置 → 通用 → 界面语言 → English**. Simpaste remembers the choice without changing your clips or translation direction.
+
+**Panel and paste options · 0.6.2** · Choose 6–16 visible rows (9 by default), change the shortcut or paste as plain text. Under **Dynamic Island**, preview the animation that carries a clip from the selection to the top of your display. Notifications leave room for the camera cutout.
+
+<details>
+<summary>Compare the three interface languages</summary>
+
+| English | 简体中文 | 繁體中文 |
+| --- | --- | --- |
+| ![General settings in English](docs/images/settings-en.jpg) | ![General settings in Simplified Chinese](docs/images/settings.jpg) | ![General settings in Traditional Chinese](docs/images/settings-hant.jpg) |
+
+</details>
+
+### Keep what you’ll need tomorrow
+
+Press **Command–D** to favorite a clip. Favorites survive restarts and don’t count toward history limits. Other clips disappear when you quit by default. Turn on **Settings → History → Keep non-favorites after quitting** to keep them between sessions.
+
+<details>
+<summary>See local storage limits and offline text recognition</summary>
+
+![History settings showing local storage, the default limits of 100 clips and 100 MB, and offline OCR](docs/images/history-en.jpg)
+
+The default limits are **100 clips and 100 MB**. Lowering them can remove older clips immediately. Turning storage off deletes saved non-favorites from disk but keeps them in memory until you quit.
+
+</details>
 
 Saved clips have no additional app-level encryption. Pause recording before copying sensitive data. Simpaste processes clipboard content on your Mac. Downloading translation languages and checking GitHub for updates require internet access.
 
 ## Install or update
+
+**More reliable update checks in 0.7.1** · Click **Check for Updates** in Settings. If the GitHub API is unavailable or rate-limited, Simpaste checks the official release page. If an older version can’t check for updates, download the latest DMG manually once.
 
 1. Download the **.dmg** file under **Assets** on the [latest release](https://github.com/Ryestudio1/Simpaste/releases/latest).
 2. Open the disk image and drag Simpaste into Applications. If upgrading, quit the old version first. **Coming from 0.4.3?** Favorite anything you want to keep before quitting.
